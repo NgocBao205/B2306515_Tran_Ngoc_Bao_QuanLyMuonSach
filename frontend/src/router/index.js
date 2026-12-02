@@ -5,6 +5,8 @@ import ClientLayout from '../layouts/ClientLayout.vue';
 import AdminLayout from '../layouts/AdminLayout.vue';
 
 import HomeView from '../views/client/HomeView.vue';
+import BooksView from '../views/client/BooksView.vue';
+import AboutView from '../views/client/AboutView.vue';
 import BookDetailView from '../views/client/BookDetailView.vue';
 import MyBorrowsView from '../views/client/MyBorrowsView.vue';
 import ProfileView from '../views/client/ProfileView.vue';
@@ -22,6 +24,8 @@ const routes = [
     component: ClientLayout,
     children: [
       { path: '', name: 'Home', component: HomeView },
+      { path: 'books', name: 'Books', component: BooksView },
+      { path: 'about', name: 'About', component: AboutView },
       { path: 'books/:id', name: 'BookDetail', component: BookDetailView },
       {
         path: 'my-borrows',

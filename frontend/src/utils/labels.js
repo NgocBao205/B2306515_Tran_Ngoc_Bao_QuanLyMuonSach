@@ -25,4 +25,12 @@ export const CHUC_VU_LABELS = {
   ThuThu: 'Thủ thư'
 };
 
+export const LOAI_SU_CO_LABELS = {
+  KhongCo: 'Không có',
+  QuaHan: 'Quá hạn',
+  RachNhe: 'Rách nhẹ',
+  HuHongNang: 'Hư hỏng nặng',
+  MatSach: 'Mất sách'
+};
+
 export const labelOf = (map, key) => map[key] || key || '-';

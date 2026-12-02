@@ -27,8 +27,6 @@
       </div>
     </div>
 
-    <p v-if="feedback" class="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-700">{{ feedback }}</p>
-
     <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
       <table class="w-full text-left text-sm">
         <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
@@ -42,7 +40,13 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          <tr v-for="item in borrowStore.allBorrows" :key="item._id">
+          <tr v-if="borrowStore.loading">
+            <td colspan="6" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+          </tr>
+          <tr v-else-if="borrowStore.allBorrows.length === 0">
+            <td colspan="6" class="py-8 text-center text-slate-500">Không có phiếu mượn nào phù hợp.</td>
+          </tr>
+          <tr v-else v-for="item in borrowStore.allBorrows" :key="item._id">
             <td class="px-4 py-3">
               <div class="font-medium text-slate-800">
                 {{ item.MaDocGia?.HoLot }} {{ item.MaDocGia?.Ten }}
@@ -180,7 +184,6 @@ import { showToast } from '../../utils/toast';
 
 const borrowStore = useBorrowStore();
 const filterStatus = ref('');
-const feedback = ref('');
 const showModal = ref(false);
 const selectedBorrow = ref(null);
 const submitting = ref(false);
@@ -295,11 +298,11 @@ const handleReturnConfirm = async ({ id, tinhTrang, moTa }) => {
   submitting.value = true;
   try {
     const res = await borrowStore.returnBook(id, { tinhTrang, moTa });
-    feedback.value = res.message;
+    showToast(res.message);
     showModal.value = false;
     loadBorrows();
   } catch (err) {
-    feedback.value = err.message || 'Lỗi nghiệm thu trả sách.';
+    showToast(err.message || 'Lỗi nghiệm thu trả sách.', 'error');
   } finally {
     submitting.value = false;
   }

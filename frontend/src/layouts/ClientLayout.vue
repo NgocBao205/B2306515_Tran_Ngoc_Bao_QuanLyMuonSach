@@ -1,20 +1,49 @@
 <template>
   <div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
         <router-link to="/" class="flex items-center gap-2 text-xl font-bold text-indigo-600">
           <BookOpen class="h-6 w-6" />
           <span>Thư Viện Online</span>
         </router-link>
 
-        <nav class="flex items-center gap-4 text-sm font-medium">
-          <router-link to="/" class="text-slate-600 hover:text-indigo-600">Kho sách</router-link>
+        <nav class="flex flex-wrap items-center gap-4 text-sm font-medium">
+          <router-link
+            to="/"
+            exact-active-class="text-indigo-600 font-semibold"
+            class="text-slate-600 hover:text-indigo-600"
+          >
+            Trang chủ
+          </router-link>
+          <router-link
+            to="/books"
+            active-class="text-indigo-600 font-semibold"
+            class="text-slate-600 hover:text-indigo-600"
+          >
+            Kho sách
+          </router-link>
+          <router-link
+            to="/about"
+            active-class="text-indigo-600 font-semibold"
+            class="text-slate-600 hover:text-indigo-600"
+          >
+            Giới thiệu
+          </router-link>
           <router-link
             v-if="auth.isReader"
             to="/my-borrows"
+            active-class="text-indigo-600 font-semibold"
             class="text-slate-600 hover:text-indigo-600"
           >
             Phiếu mượn của tôi
+          </router-link>
+          <router-link
+            v-if="auth.isReader"
+            to="/profile"
+            active-class="text-indigo-600 font-semibold"
+            class="text-slate-600 hover:text-indigo-600"
+          >
+            Hồ sơ
           </router-link>
           <router-link
             v-if="auth.isStaff"

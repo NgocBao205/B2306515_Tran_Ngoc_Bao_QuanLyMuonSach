@@ -2,9 +2,13 @@
   <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải thông tin sách...</div>
 
   <div v-else-if="book" class="space-y-6">
-    <router-link to="/" class="inline-flex items-center text-sm text-indigo-600 hover:underline">
-      ← Quay lại kho sách
-    </router-link>
+    <button
+      type="button"
+      class="inline-flex items-center text-sm text-indigo-600 hover:underline"
+      @click="$router.back()"
+    >
+      ← Quay lại trang trước
+    </button>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <div class="flex flex-col justify-between gap-6 md:flex-row md:items-start">
@@ -39,12 +43,25 @@
 
           <button
             v-if="auth.isReader"
-            :disabled="book.SoQuyenKhaDung <= 0 || borrowing"
+            :disabled="book.SoQuyenKhaDung <= 0 || borrowing || !!borrowBlockReason"
             class="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-            @click="handleBorrow"
+            @click="showBorrowModal = true"
           >
             {{ borrowing ? 'Đang gửi...' : book.SoQuyenKhaDung > 0 ? 'Đăng ký mượn sách' : 'Đã hết sách' }}
           </button>
+          <div
+            v-if="auth.isReader && borrowBlockReason"
+            class="mt-2 rounded-lg border border-rose-200 bg-rose-50 p-2 text-xs font-medium text-rose-700"
+          >
+            {{ borrowBlockReason }}
+          </div>
+          <router-link
+            v-if="borrowSuccess"
+            to="/my-borrows"
+            class="mt-2 block w-full rounded-lg border border-indigo-600 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+          >
+            Xem phiếu mượn của tôi →
+          </router-link>
           <router-link
             v-else-if="!auth.isAuthenticated"
             to="/auth"
@@ -54,11 +71,16 @@
           </router-link>
         </div>
       </div>
-
-      <p v-if="message" class="mt-4 rounded-lg p-3 text-sm" :class="isError ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'">
-        {{ message }}
-      </p>
     </div>
+
+    <ConfirmModal
+      :show="showBorrowModal"
+      title="Xác nhận đăng ký mượn sách"
+      :message="`Bạn muốn đăng ký mượn sách '${book.TenSach}'?`"
+      confirm-text="Đăng ký mượn"
+      @cancel="showBorrowModal = false"
+      @confirm="handleBorrow"
+    />
 
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
       <h2 class="text-lg font-bold text-slate-800">Danh sách bản sao vật lý ({{ book.BanSao?.length || 0 }})</h2>
@@ -104,6 +126,8 @@ import { BookOpen } from 'lucide-vue-next';
 import { useBookStore } from '../../stores/bookStore';
 import { useBorrowStore } from '../../stores/borrowStore';
 import { useAuthStore } from '../../stores/authStore';
+import ConfirmModal from '../../components/ConfirmModal.vue';
+import { showToast } from '../../utils/toast';
 import {
   TINH_TRANG_VAT_LY_LABELS,
   TRANG_THAI_LUU_THONG_LABELS,
@@ -116,25 +140,33 @@ const borrowStore = useBorrowStore();
 const auth = useAuthStore();
 
 const borrowing = ref(false);
-const message = ref('');
-const isError = ref(false);
+const showBorrowModal = ref(false);
+const borrowSuccess = ref(false);
 
 const book = computed(() => bookStore.currentBook);
+
+const borrowBlockReason = computed(() => {
+  const u = auth.user;
+  if (!u || !auth.isReader) return '';
+  if (u.TrangThaiTaiKhoan === 'BiKhoa') return 'Tài khoản của bạn đang bị khóa.';
+  if ((u.TongNoPhat || 0) > 0) return 'Vui lòng thanh toán nợ phạt trước khi mượn sách mới.';
+  if ((u.SoSachDangMuon || 0) >= 3) return 'Bạn đã đạt giới hạn tối đa 3 quyển đang mượn/đặt chỗ.';
+  return '';
+});
 
 const formatCurrency = (val) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
 
 const handleBorrow = async () => {
+  showBorrowModal.value = false;
   borrowing.value = true;
-  message.value = '';
-  isError.value = false;
   try {
     const res = await borrowStore.registerBorrow(book.value._id);
-    message.value = res.message;
-    await bookStore.fetchBookById(book.value._id);
+    showToast(res.message);
+    borrowSuccess.value = true;
+    await Promise.all([bookStore.fetchBookById(book.value._id), auth.fetchMe()]);
   } catch (err) {
-    isError.value = true;
-    message.value = err.message || 'Không thể đăng ký mượn sách.';
+    showToast(err.message || 'Không thể đăng ký mượn sách.', 'error');
   } finally {
     borrowing.value = false;
   }

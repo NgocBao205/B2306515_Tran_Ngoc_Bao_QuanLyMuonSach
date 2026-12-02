@@ -11,17 +11,31 @@
       </div>
     </div>
 
-    <p v-if="feedback" class="rounded-lg bg-indigo-50 p-3 text-sm text-indigo-700">{{ feedback }}</p>
+    <div class="flex flex-wrap gap-2">
+      <button
+        v-for="tab in tabs"
+        :key="tab.key"
+        class="rounded-lg px-4 py-2 text-xs font-semibold transition"
+        :class="
+          activeTab === tab.key
+            ? 'bg-indigo-600 text-white'
+            : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+        "
+        @click="activeTab = tab.key"
+      >
+        {{ tab.label }}
+      </button>
+    </div>
 
     <div v-if="borrowStore.loading" class="py-10 text-center text-slate-500">Đang tải...</div>
 
-    <div v-else-if="borrowStore.myBorrows.length === 0" class="rounded-xl bg-white p-8 text-center text-slate-500">
-      Bạn chưa có phiếu mượn nào.
+    <div v-else-if="filteredBorrows.length === 0" class="rounded-xl bg-white p-8 text-center text-slate-500">
+      Không có phiếu mượn nào trong mục này.
     </div>
 
     <div v-else class="space-y-4">
       <div
-        v-for="item in borrowStore.myBorrows"
+        v-for="item in filteredBorrows"
         :key="item._id"
         class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
       >
@@ -43,7 +57,7 @@
               <span>Gia hạn: {{ item.SoLanGiaHan }}/2</span>
             </div>
             <p v-if="item.SuCo?.TienPhat > 0" class="mt-2 text-xs text-rose-600">
-              Phạt ({{ item.SuCo.LoaiSuCo }}): {{ formatCurrency(item.SuCo.TienPhat) }} —
+              Phạt ({{ labelOf(LOAI_SU_CO_LABELS, item.SuCo.LoaiSuCo) }}): {{ formatCurrency(item.SuCo.TienPhat) }} —
               {{ item.SuCo.DaThanhToanPhat ? 'Đã thanh toán' : 'Chưa thanh toán' }}
             </p>
             <p v-else-if="item.tienPhatTamTinh > 0" class="mt-2 text-xs text-rose-600">
@@ -52,18 +66,27 @@
             <p v-if="item.TrangThai === 'TuChoi' && item.SuCo?.MoTa" class="mt-1 text-xs text-slate-500">
               Lý do từ chối: {{ item.SuCo.MoTa }}
             </p>
+            <p v-if="item.MSNV?.HoTenNV" class="mt-1 text-xs text-slate-500">
+              Thủ thư xử lý: {{ item.MSNV.HoTenNV }}
+            </p>
+            <div v-if="item.LichSuGiaHan?.length" class="mt-2 rounded-lg bg-slate-50 p-2 text-xs text-slate-600">
+              <span class="font-medium">Lịch sử gia hạn:</span>
+              <span v-for="(gh, idx) in item.LichSuGiaHan" :key="idx" class="ml-2">
+                Lần {{ idx + 1 }} ({{ formatDate(gh.NgayGiaHan) }}: {{ formatDate(gh.HanTraCu) }} → {{ formatDate(gh.HanTraMoi) }})
+              </span>
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-2">
             <button
               v-if="['ChoDuyet', 'DaDuyet'].includes(item.TrangThai)"
               class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-              @click="handleCancel(item._id)"
+              @click="openModal('cancel', item._id)"
             >
               Hủy phiếu
             </button>
             <button
-              v-if="item.TrangThai === 'DangMuon' && item.SoLanGiaHan < 2"
+              v-if="item.TrangThai === 'DangMuon' && item.SoLanGiaHan < 2 && !isOverdue(item.HanTra)"
               class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
               @click="handleRenew(item._id)"
             >
@@ -72,7 +95,7 @@
             <button
               v-if="['DangMuon', 'QuaHan'].includes(item.TrangThai)"
               class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
-              @click="openLostConfirm(item._id)"
+              @click="openModal('lost', item._id)"
             >
               Báo mất sách
             </button>
@@ -82,31 +105,59 @@
     </div>
 
     <ConfirmModal
-      :show="showLostModal"
-      title="Xác nhận báo mất sách"
-      message="Hệ thống sẽ lập biên bản mất sách và tính phí bồi thường 120% giá bìa."
-      confirm-text="Xác nhận báo mất"
+      :show="modalState.show"
+      :title="modalState.title"
+      :message="modalState.message"
+      :confirm-text="modalState.confirmText"
       :danger="true"
-      @cancel="showLostModal = false"
-      @confirm="confirmReportLost"
+      @cancel="modalState.show = false"
+      @confirm="handleModalConfirm"
     />
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, reactive, computed, onMounted } from 'vue';
 import { useBorrowStore } from '../../stores/borrowStore';
 import { useAuthStore } from '../../stores/authStore';
 import StatusBadge from '../../components/StatusBadge.vue';
 import ConfirmModal from '../../components/ConfirmModal.vue';
 import { showToast } from '../../utils/toast';
+import { LOAI_SU_CO_LABELS, labelOf } from '../../utils/labels';
 
 const borrowStore = useBorrowStore();
 const auth = useAuthStore();
-const feedback = ref('');
-const showLostModal = ref(false);
-const lostId = ref(null);
 
+const modalState = reactive({
+  show: false,
+  type: '',
+  targetId: null,
+  title: '',
+  message: '',
+  confirmText: 'Xác nhận'
+});
+
+const activeTab = ref('all');
+const tabs = [
+  { key: 'all', label: 'Tất cả' },
+  { key: 'active', label: 'Đang xử lý / Đang mượn' },
+  { key: 'history', label: 'Lịch sử đã hoàn tất' }
+];
+
+const ACTIVE_STATUSES = ['ChoDuyet', 'DaDuyet', 'DangMuon', 'QuaHan'];
+const HISTORY_STATUSES = ['DaTra', 'TraTre', 'HuHong', 'MatSach', 'TuChoi', 'DaHuy'];
+
+const filteredBorrows = computed(() => {
+  if (activeTab.value === 'active') {
+    return borrowStore.myBorrows.filter((b) => ACTIVE_STATUSES.includes(b.TrangThai));
+  }
+  if (activeTab.value === 'history') {
+    return borrowStore.myBorrows.filter((b) => HISTORY_STATUSES.includes(b.TrangThai));
+  }
+  return borrowStore.myBorrows;
+});
+
+const isOverdue = (hanTra) => (hanTra ? new Date() > new Date(hanTra) : false);
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('vi-VN') : '-');
 const formatCurrency = (val) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
@@ -115,39 +166,49 @@ const refreshAll = async () => {
   await Promise.all([borrowStore.fetchMyBorrows(), auth.fetchMe()]);
 };
 
-const handleCancel = async (id) => {
+const openModal = (type, id) => {
+  if (type === 'cancel') {
+    Object.assign(modalState, {
+      show: true,
+      type: 'cancel',
+      targetId: id,
+      title: 'Xác nhận hủy phiếu mượn',
+      message: 'Bạn có chắc muốn hủy phiếu mượn này không?',
+      confirmText: 'Hủy phiếu'
+    });
+  } else {
+    Object.assign(modalState, {
+      show: true,
+      type: 'lost',
+      targetId: id,
+      title: 'Xác nhận báo mất sách',
+      message: 'Hệ thống sẽ lập biên bản mất sách và tính phí bồi thường 120% giá bìa.',
+      confirmText: 'Xác nhận báo mất'
+    });
+  }
+};
+
+const handleModalConfirm = async () => {
+  modalState.show = false;
   try {
-    const res = await borrowStore.cancelBorrow(id);
-    feedback.value = res.message;
+    const res =
+      modalState.type === 'cancel'
+        ? await borrowStore.cancelBorrow(modalState.targetId)
+        : await borrowStore.reportLost(modalState.targetId, 'Độc giả khai báo mất sách.');
+    showToast(res.message);
     await refreshAll();
   } catch (err) {
-    feedback.value = err.message || 'Lỗi hủy phiếu.';
+    showToast(err.message || 'Thao tác thất bại.', 'error');
   }
 };
 
 const handleRenew = async (id) => {
   try {
     const res = await borrowStore.renewBorrow(id);
-    feedback.value = res.message;
-    await refreshAll();
-  } catch (err) {
-    feedback.value = err.message || 'Lỗi gia hạn.';
-  }
-};
-
-const openLostConfirm = (id) => {
-  lostId.value = id;
-  showLostModal.value = true;
-};
-
-const confirmReportLost = async () => {
-  showLostModal.value = false;
-  try {
-    const res = await borrowStore.reportLost(lostId.value, 'Độc giả khai báo mất sách.');
     showToast(res.message);
     await refreshAll();
   } catch (err) {
-    showToast(err.message || 'Lỗi báo mất sách.', 'error');
+    showToast(err.message || 'Lỗi gia hạn.', 'error');
   }
 };
 

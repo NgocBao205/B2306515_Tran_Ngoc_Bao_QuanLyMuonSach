@@ -12,23 +12,40 @@
 
     <form
       v-if="showForm"
-      class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3"
+      class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3"
       @submit.prevent="handleSubmit"
     >
-      <input v-model="form.HoTenNV" type="text" placeholder="Họ tên *" required class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-      <input v-model="form.SoDienThoai" type="text" placeholder="Số điện thoại *" required class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-      <input
-        v-model="form.Password"
-        type="password"
-        :placeholder="editingId ? 'Mật khẩu mới (để trống nếu giữ nguyên)' : 'Mật khẩu *'"
-        :required="!editingId"
-        class="rounded-lg border border-slate-300 px-3 py-2 text-sm"
-      />
-      <select v-model="form.ChucVu" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-        <option value="ThuThu">Thủ thư</option>
-        <option value="QuanLy">Quản lý</option>
-      </select>
-      <input v-model="form.DiaChi" type="text" placeholder="Địa chỉ" class="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Họ tên *</label>
+        <input v-model="form.HoTenNV" type="text" placeholder="Nhập họ tên" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Số điện thoại *</label>
+        <input v-model="form.SoDienThoai" type="text" placeholder="Nhập SĐT" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">
+          {{ editingId ? 'Mật khẩu mới (để trống nếu giữ nguyên)' : 'Mật khẩu *' }}
+        </label>
+        <input
+          v-model="form.Password"
+          type="password"
+          placeholder="Nhập mật khẩu"
+          :required="!editingId"
+          class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+        />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Chức vụ</label>
+        <select v-model="form.ChucVu" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+          <option value="ThuThu">Thủ thư</option>
+          <option value="QuanLy">Quản lý</option>
+        </select>
+      </div>
+      <div class="sm:col-span-2">
+        <label class="block text-xs font-medium text-slate-700 mb-1">Địa chỉ</label>
+        <input v-model="form.DiaChi" type="text" placeholder="Nhập địa chỉ" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      </div>
       <div class="sm:col-span-3 flex justify-end gap-2">
         <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm" @click="showForm = false">Hủy</button>
         <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
@@ -49,7 +66,13 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-100">
-          <tr v-for="nv in staffList" :key="nv._id">
+          <tr v-if="loading">
+            <td colspan="5" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+          </tr>
+          <tr v-else-if="staffList.length === 0">
+            <td colspan="5" class="py-8 text-center text-slate-500">Chưa có nhân viên nào.</td>
+          </tr>
+          <tr v-else v-for="nv in staffList" :key="nv._id">
             <td class="px-4 py-3 font-mono text-xs">{{ nv.MSNV }}</td>
             <td class="px-4 py-3 font-medium">{{ nv.HoTenNV }}</td>
             <td class="px-4 py-3">{{ labelOf(CHUC_VU_LABELS, nv.ChucVu) }}</td>
@@ -63,7 +86,7 @@
               </button>
               <button
                 class="rounded bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                @click="handleDelete(nv._id)"
+                @click="confirmDelete(nv)"
               >
                 Xóa
               </button>
@@ -72,6 +95,16 @@
         </tbody>
       </table>
     </div>
+
+    <ConfirmModal
+      :show="deleteModal.show"
+      title="Xác nhận xóa nhân viên"
+      :message="`Bạn có chắc muốn xóa nhân viên ${deleteModal.name}?`"
+      confirm-text="Xác nhận xóa"
+      :danger="true"
+      @cancel="deleteModal.show = false"
+      @confirm="executeDelete"
+    />
   </div>
 </template>
 
@@ -79,8 +112,11 @@
 import { ref, reactive, onMounted } from 'vue';
 import axiosClient from '../../api/axiosClient';
 import { CHUC_VU_LABELS, labelOf } from '../../utils/labels';
+import ConfirmModal from '../../components/ConfirmModal.vue';
+import { showToast } from '../../utils/toast';
 
 const staffList = ref([]);
+const loading = ref(false);
 const showForm = ref(false);
 const editingId = ref(null);
 const form = reactive({
@@ -91,8 +127,19 @@ const form = reactive({
   DiaChi: ''
 });
 
+const deleteModal = reactive({
+  show: false,
+  id: null,
+  name: ''
+});
+
 const loadStaff = async () => {
-  staffList.value = await axiosClient.get('/nhanvien');
+  loading.value = true;
+  try {
+    staffList.value = await axiosClient.get('/nhanvien');
+  } finally {
+    loading.value = false;
+  }
 };
 
 const openCreate = () => {
@@ -118,21 +165,38 @@ const openEdit = (nv) => {
 };
 
 const handleSubmit = async () => {
-  if (editingId.value) {
-    const payload = { ...form };
-    if (!payload.Password) delete payload.Password;
-    await axiosClient.put(`/nhanvien/${editingId.value}`, payload);
-  } else {
-    await axiosClient.post('/nhanvien', form);
+  try {
+    if (editingId.value) {
+      const payload = { ...form };
+      if (!payload.Password) delete payload.Password;
+      const res = await axiosClient.put(`/nhanvien/${editingId.value}`, payload);
+      showToast(res.message || 'Cập nhật nhân viên thành công.');
+    } else {
+      const res = await axiosClient.post('/nhanvien', form);
+      showToast(res.message || 'Thêm nhân viên thành công.');
+    }
+    showForm.value = false;
+    await loadStaff();
+  } catch (err) {
+    showToast(err.message || 'Lỗi lưu thông tin nhân viên.', 'error');
   }
-  showForm.value = false;
-  await loadStaff();
 };
 
-const handleDelete = async (id) => {
-  if (!confirm('Xác nhận xóa nhân viên này?')) return;
-  await axiosClient.delete(`/nhanvien/${id}`);
-  await loadStaff();
+const confirmDelete = (nv) => {
+  deleteModal.id = nv._id;
+  deleteModal.name = nv.HoTenNV;
+  deleteModal.show = true;
+};
+
+const executeDelete = async () => {
+  deleteModal.show = false;
+  try {
+    const res = await axiosClient.delete(`/nhanvien/${deleteModal.id}`);
+    showToast(res.message || 'Xóa nhân viên thành công.');
+    await loadStaff();
+  } catch (err) {
+    showToast(err.message || 'Không thể xóa nhân viên.', 'error');
+  }
 };
 
 onMounted(loadStaff);

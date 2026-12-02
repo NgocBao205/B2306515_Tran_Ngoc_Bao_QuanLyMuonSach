@@ -36,6 +36,26 @@
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
+            <label class="block text-xs font-medium text-slate-700">Số điện thoại (Tên đăng nhập)</label>
+            <input
+              :value="auth.user?.DienThoai || ''"
+              type="text"
+              disabled
+              class="mt-1 w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500 cursor-not-allowed"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700">Ngày sinh</label>
+            <input
+              v-model="form.NgaySinh"
+              type="date"
+              class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
             <label class="block text-xs font-medium text-slate-700">Giới tính</label>
             <select v-model="form.Phai" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
               <option value="Nam">Nam</option>
@@ -94,6 +114,7 @@ const saving = ref(false);
 const form = reactive({
   HoLot: '',
   Ten: '',
+  NgaySinh: '',
   Phai: 'Nam',
   DiaChi: '',
   currentPassword: '',
@@ -107,6 +128,7 @@ const syncForm = () => {
   if (!auth.user) return;
   form.HoLot = auth.user.HoLot || '';
   form.Ten = auth.user.Ten || '';
+  form.NgaySinh = auth.user.NgaySinh ? new Date(auth.user.NgaySinh).toISOString().slice(0, 10) : '';
   form.Phai = auth.user.Phai || 'Nam';
   form.DiaChi = auth.user.DiaChi || '';
 };
