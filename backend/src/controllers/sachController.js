@@ -5,7 +5,7 @@ const { generateCode } = require('../utils/generateCode');
 // GET /api/sach
 exports.getAllSach = async (req, res) => {
   try {
-    const { search, maNXB, namXuatBan, page = 1, limit = 12 } = req.query;
+    const { search, maNXB, namXuatBan, chiConSach, sort = 'newest', page = 1, limit = 12 } = req.query;
     const filter = {};
 
     if (search) {
@@ -17,6 +17,11 @@ exports.getAllSach = async (req, res) => {
     }
     if (maNXB) filter.MaNXB = maNXB;
     if (namXuatBan) filter.NamXuatBan = Number(namXuatBan);
+    if (chiConSach === 'true') filter.SoQuyenKhaDung = { $gt: 0 };
+
+    let sortOption = { createdAt: -1 };
+    if (sort === 'name_asc') sortOption = { TenSach: 1 };
+    else if (sort === 'available_desc') sortOption = { SoQuyenKhaDung: -1, createdAt: -1 };
 
     const pageNum = Math.max(1, Number(page));
     const limitNum = Math.max(1, Number(limit));
@@ -25,7 +30,7 @@ exports.getAllSach = async (req, res) => {
     const [items, total] = await Promise.all([
       Sach.find(filter)
         .populate('MaNXB', 'MaNXB TenNXB')
-        .sort({ createdAt: -1 })
+        .sort(sortOption)
         .skip(skip)
         .limit(limitNum),
       Sach.countDocuments(filter)
@@ -61,7 +66,7 @@ exports.getSachById = async (req, res) => {
 // POST /api/sach
 exports.createSach = async (req, res) => {
   try {
-    const { MaSach, TenSach, DonGia, SoQuyen = 1, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa } = req.body;
+    const { MaSach, TenSach, DonGia, SoQuyen = 1, NamXuatBan, MaNXB, NguonGocTacGia, TheLoai, AnhBia, MoTa } = req.body;
     if (!TenSach || DonGia === undefined || !MaNXB) {
       return res.status(400).json({ message: 'Vui lòng nhập đầy đủ Tên sách, Đơn giá và Nhà xuất bản.' });
     }
@@ -92,6 +97,7 @@ exports.createSach = async (req, res) => {
       NamXuatBan: NamXuatBan ? Number(NamXuatBan) : undefined,
       MaNXB,
       NguonGocTacGia: NguonGocTacGia || '',
+      TheLoai: TheLoai || 'Tổng hợp',
       AnhBia: AnhBia || '',
       MoTa: MoTa || '',
       BanSao: banSaoList
@@ -106,10 +112,10 @@ exports.createSach = async (req, res) => {
 // PUT /api/sach/:id
 exports.updateSach = async (req, res) => {
   try {
-    const { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa } = req.body;
+    const { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, TheLoai, AnhBia, MoTa } = req.body;
     const sach = await Sach.findByIdAndUpdate(
       req.params.id,
-      { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa },
+      { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, TheLoai, AnhBia, MoTa },
       { new: true, runValidators: true }
     );
     if (!sach) {

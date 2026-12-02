@@ -1,8 +1,19 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const Joi = require('joi');
 const DocGia = require('../models/DocGia');
 const NhanVien = require('../models/NhanVien');
 const { generateCode } = require('../utils/generateCode');
+
+const registerSchema = Joi.object({
+  HoLot: Joi.string().trim().min(2).max(50).pattern(/^[a-zA-ZÀ-ỹ\s]+$/).required(),
+  Ten: Joi.string().trim().min(1).max(30).pattern(/^[a-zA-ZÀ-ỹ\s]+$/).required(),
+  DienThoai: Joi.string().trim().pattern(/^(0[3|5|7|8|9])+([0-9]{8})$/).required(),
+  Password: Joi.string().min(8).required(),
+  NgaySinh: Joi.date().max('now').allow(null, '').optional(),
+  Phai: Joi.string().valid('Nam', 'Nữ', 'Khác').allow('', null).optional(),
+  DiaChi: Joi.string().trim().max(200).allow('', null).optional()
+});
 
 const signToken = (payload) => {
   return jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '7d' });
@@ -11,11 +22,12 @@ const signToken = (payload) => {
 // POST /api/auth/docgia/register
 exports.registerDocGia = async (req, res) => {
   try {
-    const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai, Password } = req.body;
-
-    if (!HoLot || !Ten || !DienThoai || !Password) {
-      return res.status(400).json({ message: 'Vui lòng nhập đầy đủ thông tin bắt buộc.' });
+    const { error, value } = registerSchema.validate(req.body);
+    if (error) {
+      return res.status(400).json({ message: error.details[0].message });
     }
+
+    const { HoLot, Ten, NgaySinh, Phai, DiaChi, DienThoai, Password } = value;
 
     const existing = await DocGia.findOne({ DienThoai });
     if (existing) {
@@ -83,15 +95,14 @@ exports.loginDocGia = async (req, res) => {
 // POST /api/auth/nhanvien/login
 exports.loginNhanVien = async (req, res) => {
   try {
-    const { MSNV, SoDienThoai, Password } = req.body;
-    const identifier = MSNV || SoDienThoai;
+    const { MSNV, Password } = req.body;
 
-    if (!identifier || !Password) {
-      return res.status(400).json({ message: 'Vui lòng nhập mã nhân viên (hoặc SĐT) và mật khẩu.' });
+    if (!MSNV || !Password) {
+      return res.status(400).json({ message: 'Vui lòng nhập mã số nhân viên và mật khẩu.' });
     }
 
     const nhanVien = await NhanVien.findOne({
-      $or: [{ MSNV: identifier }, { SoDienThoai: identifier }]
+      MSNV: MSNV.trim().toUpperCase()
     }).select('+Password');
 
     if (!nhanVien) {
