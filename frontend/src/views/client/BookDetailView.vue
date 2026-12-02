@@ -7,17 +7,27 @@
     </router-link>
 
     <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
-        <div>
-          <span class="rounded bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
-            {{ book.MaSach }}
-          </span>
-          <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ book.TenSach }}</h1>
-          <div class="mt-3 space-y-1 text-sm text-slate-600">
-            <p><strong>Tác giả / Nguồn gốc:</strong> {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-            <p><strong>Nhà xuất bản:</strong> {{ book.MaNXB?.TenNXB }} ({{ book.MaNXB?.DiaChi }})</p>
-            <p><strong>Năm xuất bản:</strong> {{ book.NamXuatBan || '-' }}</p>
-            <p><strong>Giá bìa:</strong> {{ formatCurrency(book.DonGia) }}</p>
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-start">
+        <div class="flex flex-col gap-5 sm:flex-row">
+          <div class="w-40 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-slate-100 aspect-[2/3]">
+            <img v-if="book.AnhBia" :src="book.AnhBia" :alt="book.TenSach" class="h-full w-full object-cover" />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center text-indigo-300">
+              <BookOpen class="h-10 w-10" />
+            </div>
+          </div>
+
+          <div>
+            <span class="rounded bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">
+              {{ book.MaSach }}
+            </span>
+            <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ book.TenSach }}</h1>
+            <div class="mt-3 space-y-1 text-sm text-slate-600">
+              <p><strong>Tác giả / Nguồn gốc:</strong> {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
+              <p><strong>Nhà xuất bản:</strong> {{ book.MaNXB?.TenNXB }} ({{ book.MaNXB?.DiaChi }})</p>
+              <p><strong>Năm xuất bản:</strong> {{ book.NamXuatBan || '-' }}</p>
+              <p><strong>Giá bìa:</strong> {{ formatCurrency(book.DonGia) }}</p>
+            </div>
+            <p v-if="book.MoTa" class="mt-3 text-sm text-slate-600 leading-relaxed">{{ book.MoTa }}</p>
           </div>
         </div>
 
@@ -90,6 +100,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
+import { BookOpen } from 'lucide-vue-next';
 import { useBookStore } from '../../stores/bookStore';
 import { useBorrowStore } from '../../stores/borrowStore';
 import { useAuthStore } from '../../stores/authStore';

@@ -7,6 +7,7 @@ import AdminLayout from '../layouts/AdminLayout.vue';
 import HomeView from '../views/client/HomeView.vue';
 import BookDetailView from '../views/client/BookDetailView.vue';
 import MyBorrowsView from '../views/client/MyBorrowsView.vue';
+import ProfileView from '../views/client/ProfileView.vue';
 import AuthView from '../views/client/AuthView.vue';
 
 import DashboardView from '../views/admin/DashboardView.vue';
@@ -26,6 +27,12 @@ const routes = [
         path: 'my-borrows',
         name: 'MyBorrows',
         component: MyBorrowsView,
+        meta: { requiresAuth: true, role: 'DocGia' }
+      },
+      {
+        path: 'profile',
+        name: 'Profile',
+        component: ProfileView,
         meta: { requiresAuth: true, role: 'DocGia' }
       },
       { path: 'auth', name: 'Auth', component: AuthView }

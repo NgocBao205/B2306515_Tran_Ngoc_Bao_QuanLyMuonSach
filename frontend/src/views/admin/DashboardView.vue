@@ -22,6 +22,25 @@
     </div>
 
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="text-lg font-bold text-slate-800">Phân bổ tình trạng kho sách</h2>
+      <div class="mt-4 space-y-3">
+        <div v-for="bar in inventoryBars" :key="bar.label" class="space-y-1">
+          <div class="flex justify-between text-xs font-medium text-slate-600">
+            <span>{{ bar.label }}</span>
+            <span>{{ bar.count }} bản sao</span>
+          </div>
+          <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+            <div
+              class="h-full rounded-full transition-all"
+              :class="bar.color"
+              :style="{ width: `${totalCopies ? Math.round((bar.count / totalCopies) * 100) : 0}%` }"
+            ></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <h2 class="text-lg font-bold text-slate-800">Cảnh báo phiếu quá hạn</h2>
       <div v-if="stats.overdueBorrows.length === 0" class="mt-3 text-sm text-slate-500">
         Không có phiếu mượn nào đang quá hạn.
@@ -51,13 +70,30 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import axiosClient from '../../api/axiosClient';
 
 const stats = ref({
   totalBooks: 0,
   counts: { ChoDuyet: 0, DaDuyet: 0, DangMuon: 0, QuaHan: 0 },
+  inventoryStats: { SanSang: 0, DaDatCho: 0, DangMuon: 0, BaoTri: 0, NgungLuuThong: 0 },
   overdueBorrows: []
+});
+
+const totalCopies = computed(() => {
+  const s = stats.value.inventoryStats || {};
+  return (s.SanSang || 0) + (s.DaDatCho || 0) + (s.DangMuon || 0) + (s.BaoTri || 0) + (s.NgungLuuThong || 0);
+});
+
+const inventoryBars = computed(() => {
+  const s = stats.value.inventoryStats || {};
+  return [
+    { label: 'Sẵn sàng', count: s.SanSang || 0, color: 'bg-emerald-500' },
+    { label: 'Đã đặt chỗ', count: s.DaDatCho || 0, color: 'bg-blue-500' },
+    { label: 'Đang mượn', count: s.DangMuon || 0, color: 'bg-indigo-500' },
+    { label: 'Bảo trì', count: s.BaoTri || 0, color: 'bg-amber-500' },
+    { label: 'Ngừng lưu thông', count: s.NgungLuuThong || 0, color: 'bg-rose-500' }
+  ];
 });
 
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('vi-VN') : '-');

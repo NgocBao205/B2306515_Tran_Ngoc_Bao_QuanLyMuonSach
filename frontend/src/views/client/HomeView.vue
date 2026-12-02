@@ -46,43 +46,58 @@
       Không tìm thấy đầu sách phù hợp.
     </div>
 
-    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       <div
         v-for="book in bookStore.books"
         :key="book._id"
-        class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md"
+        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
       >
         <div>
-          <div class="flex items-start justify-between gap-2">
-            <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-              {{ book.MaSach }}
-            </span>
-            <span
-              class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-              :class="
-                book.SoQuyenKhaDung > 0
-                  ? 'bg-emerald-100 text-emerald-700'
-                  : 'bg-rose-100 text-rose-700'
-              "
-            >
-              {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen} quyển` : 'Hết sách' }}
-            </span>
+          <div class="aspect-[2/3] w-full overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100">
+            <img
+              v-if="book.AnhBia"
+              :src="book.AnhBia"
+              :alt="book.TenSach"
+              class="h-full w-full object-cover"
+            />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
+              <BookOpen class="h-12 w-12" />
+              <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
+            </div>
           </div>
 
-          <h2 class="mt-3 text-lg font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h2>
-          <p class="mt-1 text-sm text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-          <p class="text-xs text-slate-400 mt-0.5">
-            NXB: {{ book.MaNXB?.TenNXB || '-' }} • Năm XB: {{ book.NamXuatBan || '-' }}
-          </p>
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+                {{ book.MaSach }}
+              </span>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                :class="
+                  book.SoQuyenKhaDung > 0
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-rose-100 text-rose-700'
+                "
+              >
+                {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen}` : 'Hết sách' }}
+              </span>
+            </div>
+
+            <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h2>
+            <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
+            <p class="text-xs text-slate-400 mt-0.5">
+              NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
+            </p>
+          </div>
         </div>
 
-        <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3">
           <span class="text-sm font-semibold text-slate-700">
             {{ formatCurrency(book.DonGia) }}
           </span>
           <router-link
             :to="`/books/${book._id}`"
-            class="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
           >
             Xem chi tiết
           </router-link>
@@ -113,6 +128,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue';
+import { BookOpen } from 'lucide-vue-next';
 import { useBookStore } from '../../stores/bookStore';
 
 const bookStore = useBookStore();

@@ -61,6 +61,8 @@
         </select>
         <input v-model="bookForm.NguonGocTacGia" type="text" placeholder="Tác giả" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         <input v-model.number="bookForm.NamXuatBan" type="number" placeholder="Năm xuất bản" class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <input v-model="bookForm.AnhBia" type="url" placeholder="URL ảnh bìa (tùy chọn)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-3" />
+        <textarea v-model="bookForm.MoTa" rows="2" placeholder="Mô tả tóm tắt nội dung sách..." class="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-3"></textarea>
         <div class="sm:col-span-3 flex justify-end gap-2">
           <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm" @click="showBookForm = false">Hủy</button>
           <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
@@ -256,7 +258,9 @@ const bookForm = reactive({
   SoQuyen: 3,
   MaNXB: '',
   NguonGocTacGia: '',
-  NamXuatBan: 2024
+  NamXuatBan: 2024,
+  AnhBia: '',
+  MoTa: ''
 });
 
 const showNXBForm = ref(false);
@@ -274,7 +278,7 @@ const openCreateBook = () => {
     return;
   }
   editingBookId.value = null;
-  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', NamXuatBan: 2024 });
+  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', NamXuatBan: 2024, AnhBia: '', MoTa: '' });
   showBookForm.value = true;
 };
 
@@ -286,7 +290,9 @@ const openEditBook = (b) => {
     SoQuyen: b.SoQuyen,
     MaNXB: b.MaNXB?._id || b.MaNXB || '',
     NguonGocTacGia: b.NguonGocTacGia || '',
-    NamXuatBan: b.NamXuatBan || 2024
+    NamXuatBan: b.NamXuatBan || 2024,
+    AnhBia: b.AnhBia || '',
+    MoTa: b.MoTa || ''
   });
   showBookForm.value = true;
 };

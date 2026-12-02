@@ -72,7 +72,7 @@
             <button
               v-if="['DangMuon', 'QuaHan'].includes(item.TrangThai)"
               class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
-              @click="handleReportLost(item._id)"
+              @click="openLostConfirm(item._id)"
             >
               Báo mất sách
             </button>
@@ -80,6 +80,16 @@
         </div>
       </div>
     </div>
+
+    <ConfirmModal
+      :show="showLostModal"
+      title="Xác nhận báo mất sách"
+      message="Hệ thống sẽ lập biên bản mất sách và tính phí bồi thường 120% giá bìa."
+      confirm-text="Xác nhận báo mất"
+      :danger="true"
+      @cancel="showLostModal = false"
+      @confirm="confirmReportLost"
+    />
   </div>
 </template>
 
@@ -88,10 +98,14 @@ import { ref, onMounted } from 'vue';
 import { useBorrowStore } from '../../stores/borrowStore';
 import { useAuthStore } from '../../stores/authStore';
 import StatusBadge from '../../components/StatusBadge.vue';
+import ConfirmModal from '../../components/ConfirmModal.vue';
+import { showToast } from '../../utils/toast';
 
 const borrowStore = useBorrowStore();
 const auth = useAuthStore();
 const feedback = ref('');
+const showLostModal = ref(false);
+const lostId = ref(null);
 
 const formatDate = (d) => (d ? new Date(d).toLocaleDateString('vi-VN') : '-');
 const formatCurrency = (val) =>
@@ -121,14 +135,19 @@ const handleRenew = async (id) => {
   }
 };
 
-const handleReportLost = async (id) => {
-  if (!confirm('Xác nhận khai báo mất sách? Hệ thống sẽ tính phí bồi thường 120% giá bìa.')) return;
+const openLostConfirm = (id) => {
+  lostId.value = id;
+  showLostModal.value = true;
+};
+
+const confirmReportLost = async () => {
+  showLostModal.value = false;
   try {
-    const res = await borrowStore.reportLost(id, 'Độc giả khai báo mất sách.');
-    feedback.value = res.message;
+    const res = await borrowStore.reportLost(lostId.value, 'Độc giả khai báo mất sách.');
+    showToast(res.message);
     await refreshAll();
   } catch (err) {
-    feedback.value = err.message || 'Lỗi báo mất sách.';
+    showToast(err.message || 'Lỗi báo mất sách.', 'error');
   }
 };
 

@@ -3,7 +3,8 @@
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
         <router-link to="/" class="flex items-center gap-2 text-xl font-bold text-indigo-600">
-          <span>📚 Thư Viện Online</span>
+          <BookOpen class="h-6 w-6" />
+          <span>Thư Viện Online</span>
         </router-link>
 
         <nav class="flex items-center gap-4 text-sm font-medium">
@@ -24,7 +25,14 @@
           </router-link>
 
           <template v-if="auth.isAuthenticated">
-            <span class="hidden text-slate-500 sm:inline">
+            <router-link
+              v-if="auth.isReader"
+              to="/profile"
+              class="hidden text-slate-600 hover:text-indigo-600 sm:inline"
+            >
+              Xin chào, <strong class="text-slate-700">{{ displayName }}</strong>
+            </router-link>
+            <span v-else class="hidden text-slate-500 sm:inline">
               Xin chào, <strong class="text-slate-700">{{ displayName }}</strong>
             </span>
             <button
@@ -58,6 +66,7 @@
 <script setup>
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
+import { BookOpen } from 'lucide-vue-next';
 import { useAuthStore } from '../stores/authStore';
 
 const auth = useAuthStore();

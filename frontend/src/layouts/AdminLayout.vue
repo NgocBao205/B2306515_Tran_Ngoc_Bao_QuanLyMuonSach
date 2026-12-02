@@ -12,38 +12,38 @@
         <router-link
           to="/admin"
           exact-active-class="bg-indigo-600 text-white"
-          class="block rounded-lg px-3 py-2.5 hover:bg-slate-800"
+          class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-800"
         >
-          Tổng quan
+          <LayoutDashboard class="h-4 w-4" /> Tổng quan
         </router-link>
         <router-link
           to="/admin/borrows"
           active-class="bg-indigo-600 text-white"
-          class="block rounded-lg px-3 py-2.5 hover:bg-slate-800"
+          class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-800"
         >
-          Quản lý Mượn / Trả
+          <ClipboardList class="h-4 w-4" /> Quản lý Mượn / Trả
         </router-link>
         <router-link
           to="/admin/books"
           active-class="bg-indigo-600 text-white"
-          class="block rounded-lg px-3 py-2.5 hover:bg-slate-800"
+          class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-800"
         >
-          Quản lý Sách & NXB
+          <BookOpen class="h-4 w-4" /> Quản lý Sách & NXB
         </router-link>
         <router-link
           to="/admin/readers"
           active-class="bg-indigo-600 text-white"
-          class="block rounded-lg px-3 py-2.5 hover:bg-slate-800"
+          class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-800"
         >
-          Quản lý Độc giả
+          <Users class="h-4 w-4" /> Quản lý Độc giả
         </router-link>
         <router-link
           v-if="auth.isAdmin"
           to="/admin/staff"
           active-class="bg-indigo-600 text-white"
-          class="block rounded-lg px-3 py-2.5 hover:bg-slate-800"
+          class="flex items-center gap-2.5 rounded-lg px-3 py-2.5 hover:bg-slate-800"
         >
-          Quản lý Nhân viên
+          <UserCog class="h-4 w-4" /> Quản lý Nhân viên
         </router-link>
       </nav>
 
@@ -71,6 +71,13 @@
 
 <script setup>
 import { useRouter } from 'vue-router';
+import {
+  LayoutDashboard,
+  ClipboardList,
+  BookOpen,
+  Users,
+  UserCog
+} from 'lucide-vue-next';
 import { useAuthStore } from '../stores/authStore';
 import { CHUC_VU_LABELS, labelOf } from '../utils/labels';
 
