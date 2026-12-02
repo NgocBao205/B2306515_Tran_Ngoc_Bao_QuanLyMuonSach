@@ -31,7 +31,7 @@
             to="/my-borrows"
             :class="route.path === '/my-borrows' ? 'text-indigo-600 font-bold' : 'text-slate-600 hover:text-indigo-600'"
           >
-            Phiếu mượn của tôi
+            Lịch sử mượn
           </router-link>
 
           <div v-if="auth.isAuthenticated" ref="dropdownRef" class="relative">

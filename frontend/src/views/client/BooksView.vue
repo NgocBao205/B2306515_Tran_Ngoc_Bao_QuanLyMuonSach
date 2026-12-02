@@ -86,25 +86,31 @@
       <div
         v-for="book in bookStore.books"
         :key="book._id"
-        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm transition hover:shadow-sm"
+        class="group flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:shadow-xl"
       >
         <div>
-          <div class="h-56 w-full overflow-hidden bg-slate-50 p-3 flex items-center justify-center">
+          <router-link
+            :to="`/books/${book._id}`"
+            class="flex h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-3 transition-colors duration-300 group-hover:bg-indigo-50/40"
+          >
             <img
               v-if="book.AnhBia"
               :src="book.AnhBia"
               :alt="book.TenSach"
-              class="h-full w-auto rounded object-contain shadow-sm"
+              class="h-full w-auto rounded object-contain shadow-sm transition-transform duration-300 ease-out group-hover:scale-105"
             />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
+            <div
+              v-else
+              class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300 transition-transform duration-300 group-hover:scale-105 group-hover:text-indigo-500"
+            >
               <BookOpen class="h-10 w-10" />
               <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
             </div>
-          </div>
+          </router-link>
 
           <div class="p-4">
             <div class="flex items-start justify-between gap-2">
-              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
+              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-100">
                 {{ book.MaSach }}
               </span>
               <span
@@ -119,21 +125,25 @@
               </span>
             </div>
 
-            <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h2>
+            <router-link :to="`/books/${book._id}`">
+              <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2 transition-colors duration-200 group-hover:text-indigo-600">
+                {{ book.TenSach }}
+              </h2>
+            </router-link>
             <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">
+            <p class="mt-0.5 text-xs text-slate-400">
               NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
             </p>
           </div>
         </div>
 
-        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 transition-colors group-hover:border-indigo-100">
+          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">
             {{ book.TheLoai || 'Tổng hợp' }}
           </span>
           <router-link
             :to="`/books/${book._id}`"
-            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow group-hover:bg-indigo-700"
           >
             Xem chi tiết
           </router-link>

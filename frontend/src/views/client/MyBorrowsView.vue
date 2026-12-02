@@ -2,7 +2,7 @@
   <div class="space-y-6">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">Phiếu mượn của tôi</h1>
+        <h1 class="text-2xl font-bold text-slate-800">Lịch sử mượn</h1>
         <p class="text-sm text-slate-500">Theo dõi trạng thái mượn, gia hạn sách và công nợ phạt.</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">

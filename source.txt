@@ -2365,543 +2365,6 @@ router.put('/:id/thanh-toan-phat', verifyToken, isStaff, muonSachController.than
 module.exports = router;
 
 ================
-File: backend/src/seed.js
-================
-require('dotenv').config();
-const connectDB = require('./config/db');
-const NhanVien = require('./models/NhanVien');
-const DocGia = require('./models/DocGia');
-const NhaXuatBan = require('./models/NhaXuatBan');
-const Sach = require('./models/Sach');
-const TheoDoiMuonSach = require('./models/TheoDoiMuonSach');
-
-const seedData = async () => {
-  try {
-    await connectDB();
-
-    await Promise.all([
-      NhanVien.deleteMany({}),
-      DocGia.deleteMany({}),
-      NhaXuatBan.deleteMany({}),
-      Sach.deleteMany({}),
-      TheoDoiMuonSach.deleteMany({})
-    ]);
-
-    // 1. Khởi tạo Nhân viên (QuanLy & ThuThu)
-    const [nv1, nv2, nv3] = await Promise.all([
-      NhanVien.create({
-        MSNV: 'NV001',
-        HoTenNV: 'Nguyễn Quản Lý',
-        Password: '123456',
-        ChucVu: 'QuanLy',
-        DiaChi: 'Quận Ninh Kiều, Cần Thơ',
-        SoDienThoai: '0901000001'
-      }),
-      NhanVien.create({
-        MSNV: 'NV002',
-        HoTenNV: 'Trần Thị Thu Thư',
-        Password: '123456',
-        ChucVu: 'ThuThu',
-        DiaChi: 'Quận Bình Thủy, Cần Thơ',
-        SoDienThoai: '0901000002'
-      }),
-      NhanVien.create({
-        MSNV: 'NV003',
-        HoTenNV: 'Lê Minh Khoa',
-        Password: '123456',
-        ChucVu: 'ThuThu',
-        DiaChi: 'Quận Cái Răng, Cần Thơ',
-        SoDienThoai: '0901000003'
-      })
-    ]);
-
-    // 2. Khởi tạo Độc giả (Đủ HoatDong, CanhBao, BiKhoa & Nam, Nữ, Khác)
-    // Số liệu SoSachDangMuon và TongNoPhat đồng bộ với danh sách TheoDoiMuonSach bên dưới
-    const [dg1, dg2, dg3, dg4, dg5, dg6] = await Promise.all([
-      DocGia.create({
-        MaDocGia: 'DG001',
-        HoLot: 'Trần Văn',
-        Ten: 'An',
-        NgaySinh: new Date('2003-05-15'),
-        Phai: 'Nam',
-        DiaChi: 'Đường 3/2, Ninh Kiều, Cần Thơ',
-        DienThoai: '0912000001',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'HoatDong',
-        SoSachDangMuon: 2, // S001-01, S008-01 (S003-01 đang DaDuyet chưa nhận)
-        TongNoPhat: 0
-      }),
-      DocGia.create({
-        MaDocGia: 'DG002',
-        HoLot: 'Nguyễn Thị',
-        Ten: 'Bình',
-        NgaySinh: new Date('2002-11-20'),
-        Phai: 'Nữ',
-        DiaChi: 'Đường Mậu Thân, Ninh Kiều, Cần Thơ',
-        DienThoai: '0912000002',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'BiKhoa',
-        SoSachDangMuon: 1, // S002-01 (QuaHan)
-        TongNoPhat: 79000 // Nợ tiền đền mất sách S005-01
-      }),
-      DocGia.create({
-        MaDocGia: 'DG003',
-        HoLot: 'Lê Hoàng',
-        Ten: 'Cường',
-        NgaySinh: new Date('2004-02-10'),
-        Phai: 'Nam',
-        DiaChi: 'Quận Cái Răng, Cần Thơ',
-        DienThoai: '0912000003',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'CanhBao',
-        SoSachDangMuon: 0, // S004 đang ChoDuyet
-        TongNoPhat: 15000 // Nợ phạt trả trễ sách S007-01
-      }),
-      DocGia.create({
-        MaDocGia: 'DG004',
-        HoLot: 'Phạm Minh',
-        Ten: 'Duy',
-        NgaySinh: new Date('2001-08-03'),
-        Phai: 'Nam',
-        DiaChi: 'Đường Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ',
-        DienThoai: '0912000004',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'HoatDong',
-        SoSachDangMuon: 0,
-        TongNoPhat: 0
-      }),
-      DocGia.create({
-        MaDocGia: 'DG005',
-        HoLot: 'Võ Ngọc',
-        Ten: 'Hân',
-        NgaySinh: new Date('2003-12-25'),
-        Phai: 'Nữ',
-        DiaChi: 'Quận Ninh Kiều, Cần Thơ',
-        DienThoai: '0912000005',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'HoatDong',
-        SoSachDangMuon: 0,
-        TongNoPhat: 0
-      }),
-      DocGia.create({
-        MaDocGia: 'DG006',
-        HoLot: 'Đặng Gia',
-        Ten: 'Bảo',
-        NgaySinh: new Date('2003-09-14'),
-        Phai: 'Khác',
-        DiaChi: 'Quận Bình Thủy, Cần Thơ',
-        DienThoai: '0912000006',
-        Password: '123456',
-        TrangThaiTaiKhoan: 'HoatDong',
-        SoSachDangMuon: 1, // S012-01 (DangMuon, đã gia hạn 2 lần)
-        TongNoPhat: 0
-      })
-    ]);
-
-    // 3. Khởi tạo Nhà xuất bản
-    const [nxb1, nxb2, nxb3, nxb4, nxb5] = await Promise.all([
-      NhaXuatBan.create({ MaNXB: 'NXB001', TenNXB: 'Nhà Xuất Bản Trẻ', DiaChi: '161B Lý Chính Thắng, Quận 3, TP.HCM' }),
-      NhaXuatBan.create({ MaNXB: 'NXB002', TenNXB: 'NXB Giáo Dục Việt Nam', DiaChi: '81 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội' }),
-      NhaXuatBan.create({ MaNXB: 'NXB003', TenNXB: 'NXB Tổng Hợp TP.HCM', DiaChi: '62 Nguyễn Thị Minh Khai, Quận 1, TP.HCM' }),
-      NhaXuatBan.create({ MaNXB: 'NXB004', TenNXB: 'NXB Kim Đồng', DiaChi: '55 Quang Trung, Hai Bà Trưng, Hà Nội' }),
-      NhaXuatBan.create({ MaNXB: 'NXB005', TenNXB: 'NXB Lao Động', DiaChi: '175 Giảng Võ, Đống Đa, Hà Nội' })
-    ]);
-
-    // 4. Khởi tạo Sách (Đầy đủ MoTa, AnhBia và toàn bộ trạng thái bản sao)
-    const sachTemplates = [
-      {
-        MaSach: 'S001',
-        TenSach: 'Python và Ứng dụng Lập Trình Web',
-        DonGia: 199000,
-        NamXuatBan: 2024,
-        MaNXB: nxb1._id,
-        NguonGocTacGia: 'Đào Xuân Hiệp, Huỳnh Lê Trường Phát',
-        AnhBia: 'https://bizweb.dktcdn.net/100/180/408/products/python-bia.jpg?v=1716207617230',
-        MoTa: 'Cẩm nang lập trình web toàn diện từ HTML, CSS, JavaScript, DOM đến xử lý bất đồng bộ AJAX, SQL và bảo mật ứng dụng.'
-      },
-      {
-        MaSach: 'S002',
-        TenSach: 'Giáo Trình Cấu Trúc Dữ Liệu Và Giải Thuật',
-        DonGia: 145000,
-        NamXuatBan: 2022,
-        MaNXB: nxb2._id,
-        NguonGocTacGia: 'Đỗ Trung Kiên, Đặng Xuân Thọ',
-        AnhBia: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSxs_yjjeVvvPveyvbK7FJTRaewBiKI9gofTVfmKRmCXb_cLB1yeWv7K4&s=10',
-        MoTa: 'Giáo trình nền tảng về phân tích giải thuật, đệ quy, danh sách liên kết, ngăn xếp, hàng đợi, cây và các thuật toán tìm kiếm, sắp xếp.'
-      },
-      {
-        MaSach: 'S003',
-        TenSach: 'Clean Code - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi',
-        DonGia: 386000,
-        NamXuatBan: 2022,
-        MaNXB: nxb3._id,
-        NguonGocTacGia: 'Robert C. Martin',
-        AnhBia: 'https://bizweb.dktcdn.net/thumb/grande/100/180/408/products/clean-code.jpg?v=1649847195810',
-        MoTa: 'Cẩm nang thực hành viết mã nguồn sạch, dễ đọc, dễ bảo trì và tái cấu trúc hệ thống phần mềm chuyên nghiệp.'
-      },
-      {
-        MaSach: 'S004',
-        TenSach: 'Designing Data-Intensive Applications - Thiết Kế Hệ Thống Dữ Liệu Chuyên Sâu',
-        DonGia: 350000,
-        NamXuatBan: 2024,
-        MaNXB: nxb3._id,
-        NguonGocTacGia: 'Martin Kleppmann',
-        AnhBia: 'https://bizweb.dktcdn.net/100/580/651/products/designing-data-intensive-applications-2nd-edition-sach-itbook-thiet-ke-he-thong-du-lieu-chuyen-sau-89ebook-martin-kleppmann-chris-riccomini-2026.png?v=1774040486027',
-        MoTa: 'Phân tích chuyên sâu về kiến trúc lưu trữ dữ liệu, sao chép (replication), phân mảnh (partitioning) và độ tin cậy của hệ thống phân tán.'
-      },
-      {
-        MaSach: 'S005',
-        TenSach: 'Nhà Giả Kim',
-        DonGia: 79000,
-        NamXuatBan: 2020,
-        MaNXB: nxb1._id,
-        NguonGocTacGia: 'Paulo Coelho',
-        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/n/h/nha-gia-kim-b.jpg',
-        MoTa: 'Hành trình theo đuổi vận mệnh và lắng nghe tiếng gọi trái tim của chàng chăn cừu Santiago.'
-      },
-      {
-        MaSach: 'S006',
-        TenSach: 'Đắc Nhân Tâm',
-        DonGia: 86000,
-        NamXuatBan: 2021,
-        MaNXB: nxb3._id,
-        NguonGocTacGia: 'Dale Carnegie',
-        AnhBia: 'https://cdn1.fahasa.com/media/flashmagazine/images/page_images/dac_nhan_tam/2024_06_10_11_08_00_1-390x510.jpg',
-        MoTa: 'Nghệ thuật thu phục lòng người, giao tiếp ứng xử và tạo dựng thiện cảm bền vững trong cuộc sống.'
-      },
-      {
-        MaSach: 'S007',
-        TenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu',
-        DonGia: 90000,
-        NamXuatBan: 2022,
-        MaNXB: nxb1._id,
-        NguonGocTacGia: 'Rosie Nguyễn',
-        AnhBia: 'https://cdn2.tuoitre.vn/nld/2018/3/24/sach-1521858607292758740290.jpg',
-        MoTa: 'Những trải nghiệm thực tế giúp người trẻ định hướng bản thân, rèn luyện kỹ năng và tự học hiệu quả.'
-      },
-      {
-        MaSach: 'S008',
-        TenSach: 'MongoDB in Action',
-        DonGia: 320000,
-        NamXuatBan: 2016,
-        MaNXB: nxb2._id,
-        NguonGocTacGia: 'Kyle Banker',
-        AnhBia: 'https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781638353560/mongodb-in-action-9781638353560_hr.jpg',
-        MoTa: 'Hướng dẫn thực hành cơ sở dữ liệu hướng tài liệu MongoDB: thiết kế schema NoSQL, truy vấn Aggregation, đánh chỉ mục và mở rộng hệ thống.'
-      },
-      {
-        MaSach: 'S009',
-        TenSach: 'Vue.js 3 Design Patterns and Best Practices',
-        DonGia: 135000,
-        NamXuatBan: 2024,
-        MaNXB: nxb2._id,
-        NguonGocTacGia: 'Pablo David Garaguso',
-        AnhBia: 'https://m.media-amazon.com/images/I/61Ip4W9rAbL._AC_UF1000,1000_QL80_.jpg',
-        MoTa: 'Làm chủ Composition Patterns, quản lý trạng thái tập trung và tối ưu hóa giao diện SPA.'
-      },
-      {
-        MaSach: 'S010',
-        TenSach: 'Dế Mèn Phiêu Lưu Ký',
-        DonGia: 65000,
-        NamXuatBan: 2019,
-        MaNXB: nxb4._id,
-        NguonGocTacGia: 'Tô Hoài',
-        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/d/e/de_men_phieu_luu_ky_mh_truong_qua_tb_2026.jpg',
-        MoTa: 'Tác phẩm văn học thiếu nhi kinh điển Việt Nam kể về chuyến phiêu lưu đầy bài học trưởng thành của Dế Mèn.'
-      },
-      {
-        MaSach: 'S011',
-        TenSach: 'Kính Vạn Hoa - Tập 1',
-        DonGia: 95000,
-        NamXuatBan: 2021,
-        MaNXB: nxb4._id,
-        NguonGocTacGia: 'Nguyễn Nhật Ánh',
-        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/8/9/8935036685926.jpg',
-        MoTa: 'Những câu chuyện học trò hóm hỉnh, trong sáng xoay quanh bộ ba Quý Ròm, Tiểu Long và nhỏ Hạnh.'
-      },
-      {
-        MaSach: 'S012',
-        TenSach: 'Tư Duy Nhanh Và Chậm',
-        DonGia: 199000,
-        NamXuatBan: 2023,
-        MaNXB: nxb5._id,
-        NguonGocTacGia: 'Daniel Kahneman',
-        AnhBia: 'https://www.fahasa.com/blog/wp-content/uploads/2025/03/thinking-sach.jpg',
-        MoTa: 'Khám phá hai hệ thống tư duy chi phối mọi quyết định, cảm xúc và sai lệch nhận thức của con người.'
-      }
-    ];
-
-    const books = [];
-    for (const tpl of sachTemplates) {
-      const banSao = [
-        { MaBanSao: `${tpl.MaSach}-01`, TinhTrangVatLy: 'Moi', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' },
-        { MaBanSao: `${tpl.MaSach}-02`, TinhTrangVatLy: 'Tot', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' },
-        { MaBanSao: `${tpl.MaSach}-03`, TinhTrangVatLy: 'Moi', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' }
-      ];
-
-      // Đồng bộ trạng thái vật lý và lưu thông với các phiếu mượn bên dưới
-      if (tpl.MaSach === 'S001') {
-        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG001 đang mượn
-      }
-      if (tpl.MaSach === 'S002') {
-        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG002 đang giữ quá hạn
-      }
-      if (tpl.MaSach === 'S003') {
-        banSao[0].TrangThaiLuuThong = 'DaDatCho'; // DG001 đã được duyệt chờ lấy
-      }
-      if (tpl.MaSach === 'S005') {
-        banSao[0].TinhTrangVatLy = 'DaMat';
-        banSao[0].TrangThaiLuuThong = 'NgungLuuThong';
-        banSao[0].GhiChuVatLy = 'Độc giả DG002 làm mất sách.';
-      }
-      if (tpl.MaSach === 'S006') {
-        banSao[0].TinhTrangVatLy = 'Tot'; // DG004 đã trả nguyên vẹn
-        banSao[2].TinhTrangVatLy = 'HuHongNang';
-        banSao[2].TrangThaiLuuThong = 'BaoTri';
-        banSao[2].GhiChuVatLy = 'Bung gáy, thấm nước sau khi DG006 trả, đang chờ phục chế.';
-      }
-      if (tpl.MaSach === 'S008') {
-        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG001 đang mượn
-      }
-      if (tpl.MaSach === 'S009') {
-        banSao[1].TinhTrangVatLy = 'RachNhe';
-        banSao[1].TrangThaiLuuThong = 'SanSang';
-        banSao[1].GhiChuVatLy = 'Rách nhẹ mép trang 42, đã gia cố băng keo trong.';
-      }
-      if (tpl.MaSach === 'S012') {
-        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG006 đang mượn
-      }
-
-      // Dùng Sach.create để kích hoạt pre('save') tự tính SoQuyen và SoQuyenKhaDung
-      books.push(await Sach.create({ ...tpl, BanSao: banSao }));
-    }
-
-    // 5. Khởi tạo Theo dõi mượn sách (Đủ 10 trạng thái, 5 loại sự cố, lịch sử gia hạn)
-    const now = Date.now();
-    const day = 24 * 60 * 60 * 1000;
-
-    await TheoDoiMuonSach.create([
-      // 1. DangMuon (có 1 lần gia hạn) - DG001 mượn S001-01
-      {
-        MaDocGia: dg1._id,
-        MaSach: books[0]._id,
-        MaBanSao: 'S001-01',
-        MSNV: nv2._id,
-        TrangThai: 'DangMuon',
-        NgayDangKy: new Date(now - 12 * day),
-        HanLaySach: new Date(now - 10 * day),
-        NgayMuon: new Date(now - 11 * day),
-        HanTra: new Date(now + 10 * day),
-        SoLanGiaHan: 1,
-        LichSuGiaHan: [
-          {
-            NgayGiaHan: new Date(now - 1 * day),
-            HanTraCu: new Date(now + 3 * day),
-            HanTraMoi: new Date(now + 10 * day)
-          }
-        ]
-      },
-      // 2. DangMuon (mới mượn, chưa gia hạn) - DG001 mượn S008-01
-      {
-        MaDocGia: dg1._id,
-        MaSach: books[7]._id,
-        MaBanSao: 'S008-01',
-        MSNV: nv2._id,
-        TrangThai: 'DangMuon',
-        NgayDangKy: new Date(now - 3 * day),
-        HanLaySach: new Date(now - 1 * day),
-        NgayMuon: new Date(now - 2 * day),
-        HanTra: new Date(now + 12 * day)
-      },
-      // 3. DaDuyet (đã giữ chỗ S003-01, chờ độc giả đến nhận) - DG001
-      {
-        MaDocGia: dg1._id,
-        MaSach: books[2]._id,
-        MaBanSao: 'S003-01',
-        MSNV: nv2._id,
-        TrangThai: 'DaDuyet',
-        NgayDangKy: new Date(now - 1 * day),
-        HanLaySach: new Date(now + 1 * day)
-      },
-      // 4. QuaHan (chưa trả, hệ thống ghi nhận sự cố quá hạn) - DG002 mượn S002-01
-      {
-        MaDocGia: dg2._id,
-        MaSach: books[1]._id,
-        MaBanSao: 'S002-01',
-        MSNV: nv2._id,
-        TrangThai: 'QuaHan',
-        NgayDangKy: new Date(now - 20 * day),
-        HanLaySach: new Date(now - 18 * day),
-        NgayMuon: new Date(now - 19 * day),
-        HanTra: new Date(now - 5 * day),
-        SuCo: {
-          LoaiSuCo: 'QuaHan',
-          MoTa: 'Hệ thống tự động ghi nhận quá hạn trả sách 5 ngày.',
-          TienPhat: 0,
-          DaThanhToanPhat: true
-        }
-      },
-      // 5. MatSach (sự cố MatSach, chưa thanh toán phạt -> DG002 bị khóa) - DG002 mượn S005-01
-      {
-        MaDocGia: dg2._id,
-        MaSach: books[4]._id,
-        MaBanSao: 'S005-01',
-        MSNV: nv2._id,
-        TrangThai: 'MatSach',
-        NgayDangKy: new Date(now - 30 * day),
-        HanLaySach: new Date(now - 28 * day),
-        NgayMuon: new Date(now - 29 * day),
-        HanTra: new Date(now - 15 * day),
-        NgayTra: new Date(now - 10 * day),
-        SuCo: {
-          LoaiSuCo: 'MatSach',
-          MoTa: 'Độc giả làm mất sách, đền bù 100% giá bìa.',
-          TienPhat: 79000,
-          DaThanhToanPhat: false
-        }
-      },
-      // 6. ChoDuyet (yêu cầu mới, chưa gán bản sao & nhân viên) - DG003 đặt S004
-      {
-        MaDocGia: dg3._id,
-        MaSach: books[3]._id,
-        TrangThai: 'ChoDuyet',
-        NgayDangKy: new Date(now - 2 * 3600 * 1000)
-      },
-      // 7. TraTre (đã trả trễ 3 ngày, chưa đóng phạt -> DG003 ở trạng thái CanhBao) - DG003 mượn S007-01
-      {
-        MaDocGia: dg3._id,
-        MaSach: books[6]._id,
-        MaBanSao: 'S007-01',
-        MSNV: nv3._id,
-        TrangThai: 'TraTre',
-        NgayDangKy: new Date(now - 18 * day),
-        HanLaySach: new Date(now - 16 * day),
-        NgayMuon: new Date(now - 17 * day),
-        HanTra: new Date(now - 3 * day),
-        NgayTra: new Date(now),
-        SuCo: {
-          LoaiSuCo: 'QuaHan',
-          MoTa: 'Trả sách trễ hạn 3 ngày (5.000đ/ngày).',
-          TienPhat: 15000,
-          DaThanhToanPhat: false
-        }
-      },
-      // 8. DaTra (trả đúng hạn, không sự cố) - DG004 mượn S006-01
-      {
-        MaDocGia: dg4._id,
-        MaSach: books[5]._id,
-        MaBanSao: 'S006-01',
-        MSNV: nv1._id,
-        TrangThai: 'DaTra',
-        NgayDangKy: new Date(now - 15 * day),
-        HanLaySach: new Date(now - 13 * day),
-        NgayMuon: new Date(now - 14 * day),
-        HanTra: new Date(now),
-        NgayTra: new Date(now - 2 * day),
-        SuCo: {
-          LoaiSuCo: 'KhongCo',
-          MoTa: '',
-          TienPhat: 0,
-          DaThanhToanPhat: true
-        }
-      },
-      // 9. DaHuy (độc giả tự hủy phiếu khi đang chờ duyệt) - DG004 đặt S010
-      {
-        MaDocGia: dg4._id,
-        MaSach: books[9]._id,
-        TrangThai: 'DaHuy',
-        NgayDangKy: new Date(now - 6 * day)
-      },
-      // 10. DaTra (có sự cố RachNhe nhưng đã thanh toán phạt) - DG005 mượn S009-02
-      {
-        MaDocGia: dg5._id,
-        MaSach: books[8]._id,
-        MaBanSao: 'S009-02',
-        MSNV: nv3._id,
-        TrangThai: 'DaTra',
-        NgayDangKy: new Date(now - 14 * day),
-        HanLaySach: new Date(now - 12 * day),
-        NgayMuon: new Date(now - 13 * day),
-        HanTra: new Date(now + 1 * day),
-        NgayTra: new Date(now - 1 * day),
-        SuCo: {
-          LoaiSuCo: 'RachNhe',
-          MoTa: 'Làm rách nhẹ trang 42, đã thu phí bồi thường bảo trì.',
-          TienPhat: 20000,
-          DaThanhToanPhat: true
-        }
-      },
-      // 11. TuChoi (thủ thư từ chối phiếu đăng ký) - DG005 đặt S011
-      {
-        MaDocGia: dg5._id,
-        MaSach: books[10]._id,
-        MSNV: nv2._id,
-        TrangThai: 'TuChoi',
-        NgayDangKy: new Date(now - 8 * day),
-        SuCo: {
-          LoaiSuCo: 'KhongCo',
-          MoTa: 'Từ chối do thư viện tạm ngưng phục vụ mượn về cuối tuần kiểm kê.',
-          TienPhat: 0,
-          DaThanhToanPhat: true
-        }
-      },
-      // 12. DangMuon (đã gia hạn tối đa 2 lần) - DG006 mượn S012-01
-      {
-        MaDocGia: dg6._id,
-        MaSach: books[11]._id,
-        MaBanSao: 'S012-01',
-        MSNV: nv1._id,
-        TrangThai: 'DangMuon',
-        NgayDangKy: new Date(now - 22 * day),
-        HanLaySach: new Date(now - 20 * day),
-        NgayMuon: new Date(now - 21 * day),
-        HanTra: new Date(now + 7 * day),
-        SoLanGiaHan: 2,
-        LichSuGiaHan: [
-          {
-            NgayGiaHan: new Date(now - 8 * day),
-            HanTraCu: new Date(now - 7 * day),
-            HanTraMoi: new Date(now)
-          },
-          {
-            NgayGiaHan: new Date(now - 1 * day),
-            HanTraCu: new Date(now),
-            HanTraMoi: new Date(now + 7 * day)
-          }
-        ]
-      },
-      // 13. HuHong (sự cố HuHongNang, đã thanh toán phạt, sách S006-03 chuyển sang BaoTri) - DG006
-      {
-        MaDocGia: dg6._id,
-        MaSach: books[5]._id,
-        MaBanSao: 'S006-03',
-        MSNV: nv1._id,
-        TrangThai: 'HuHong',
-        NgayDangKy: new Date(now - 40 * day),
-        HanLaySach: new Date(now - 38 * day),
-        NgayMuon: new Date(now - 39 * day),
-        HanTra: new Date(now - 25 * day),
-        NgayTra: new Date(now - 26 * day),
-        SuCo: {
-          LoaiSuCo: 'HuHongNang',
-          MoTa: 'Sách bị thấm nước và bung gáy nặng, độc giả đã thanh toán phí đền bù.',
-          TienPhat: 86000,
-          DaThanhToanPhat: true
-        }
-      }
-    ]);
-
-    console.log('Khởi tạo dữ liệu mẫu thành công (3 NV, 6 ĐG, 5 NXB, 12 Sách, 13 Phiếu mượn)!');
-    process.exit(0);
-  } catch (error) {
-    console.error('Lỗi khi nạp dữ liệu mẫu:', error);
-    process.exit(1);
-  }
-};
-
-seedData();
-
-================
 File: backend/package.json
 ================
 {
@@ -3583,262 +3046,6 @@ File: frontend/src/views/client/AboutView.vue
 </template>
 
 ================
-File: frontend/src/views/client/BooksView.vue
-================
-<template>
-  <div ref="listTopRef" class="space-y-6">
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h1 class="text-2xl font-bold text-slate-800">Kho sách Thư viện</h1>
-      <p class="mt-1 text-sm text-slate-500">Tra cứu theo tên sách, tác giả, nhà xuất bản và năm xuất bản.</p>
-
-      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <input
-          v-model="search"
-          type="text"
-          placeholder="Tìm theo tên sách, mã sách hoặc tác giả..."
-          class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-          @keyup.enter="applyFilters(1)"
-        />
-        <select
-          v-model="selectedNXB"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-          @change="applyFilters(1)"
-        >
-          <option value="">Tất cả Nhà xuất bản</option>
-          <option v-for="nxb in bookStore.publishers" :key="nxb._id" :value="nxb._id">
-            {{ nxb.TenNXB }}
-          </option>
-        </select>
-        <input
-          v-model="namXuatBan"
-          type="number"
-          placeholder="Năm XB"
-          class="w-full sm:w-28 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-          @keyup.enter="applyFilters(1)"
-        />
-        <button
-          class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-          @click="applyFilters(1)"
-        >
-          Tìm kiếm
-        </button>
-        <button
-          v-if="hasActiveFilter"
-          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
-          @click="resetFilters"
-        >
-          Đặt lại
-        </button>
-      </div>
-
-      <div class="mt-3 flex items-center">
-        <label class="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
-          <input
-            v-model="chiConSach"
-            type="checkbox"
-            class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
-            @change="applyFilters(1)"
-          />
-          <span>Chỉ hiện sách còn bản sao</span>
-        </label>
-      </div>
-    </div>
-
-    <!-- Thanh trạng thái kết quả & sắp xếp -->
-    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center text-sm text-slate-600">
-      <span>
-        Hiển thị <strong>{{ bookStore.books.length }}</strong> / <strong>{{ bookStore.pagination.total }}</strong> kết quả
-      </span>
-      <div class="flex items-center gap-2">
-        <span>Sắp xếp:</span>
-        <select
-          v-model="sortBy"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
-          @change="applyFilters(1)"
-        >
-          <option value="newest">Mới nhất</option>
-          <option value="name_asc">Tên A–Z</option>
-          <option value="available_desc">Còn sách sẵn sàng</option>
-        </select>
-      </div>
-    </div>
-
-    <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải dữ liệu...</div>
-
-    <div v-else-if="bookStore.books.length === 0" class="rounded-xl bg-white py-12 text-center text-slate-500">
-      Không tìm thấy đầu sách phù hợp.
-    </div>
-
-    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <div
-        v-for="book in bookStore.books"
-        :key="book._id"
-        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm transition hover:shadow-sm"
-      >
-        <div>
-          <div class="h-56 w-full overflow-hidden bg-slate-50 p-3 flex items-center justify-center">
-            <img
-              v-if="book.AnhBia"
-              :src="book.AnhBia"
-              :alt="book.TenSach"
-              class="h-full w-auto rounded object-contain shadow-sm"
-            />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
-              <BookOpen class="h-10 w-10" />
-              <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
-            </div>
-          </div>
-
-          <div class="p-4">
-            <div class="flex items-start justify-between gap-2">
-              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                {{ book.MaSach }}
-              </span>
-              <span
-                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                :class="
-                  book.SoQuyenKhaDung > 0
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-rose-100 text-rose-700'
-                "
-              >
-                {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen}` : 'Hết sách' }}
-              </span>
-            </div>
-
-            <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h2>
-            <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">
-              NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
-            {{ book.TheLoai || 'Tổng hợp' }}
-          </span>
-          <router-link
-            :to="`/books/${book._id}`"
-            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-          >
-            Xem chi tiết
-          </router-link>
-        </div>
-      </div>
-    </div>
-
-    <div
-      v-if="bookStore.pagination.totalPages > 1"
-      class="flex flex-wrap items-center justify-center gap-2 pt-2"
-    >
-      <button
-        :disabled="bookStore.pagination.page <= 1"
-        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-        @click="changePage(bookStore.pagination.page - 1)"
-      >
-        Trước
-      </button>
-      <button
-        v-for="p in bookStore.pagination.totalPages"
-        :key="p"
-        class="rounded-lg px-3 py-1.5 text-sm font-medium"
-        :class="
-          p === bookStore.pagination.page
-            ? 'bg-indigo-600 text-white'
-            : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
-        "
-        @click="changePage(p)"
-      >
-        {{ p }}
-      </button>
-      <button
-        :disabled="bookStore.pagination.page >= bookStore.pagination.totalPages"
-        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-        @click="changePage(bookStore.pagination.page + 1)"
-      >
-        Sau
-      </button>
-    </div>
-  </div>
-</template>
-
-<script setup>
-import { ref, computed, onMounted, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
-import { BookOpen } from 'lucide-vue-next';
-import { useBookStore } from '../../stores/bookStore';
-
-const route = useRoute();
-const router = useRouter();
-const bookStore = useBookStore();
-
-const listTopRef = ref(null);
-const search = ref(route.query.search || '');
-const selectedNXB = ref(route.query.maNXB || '');
-const namXuatBan = ref(route.query.namXuatBan || '');
-const chiConSach = ref(route.query.chiConSach === 'true');
-const sortBy = ref(route.query.sort || 'newest');
-
-const hasActiveFilter = computed(
-  () => !!(search.value || selectedNXB.value || namXuatBan.value || chiConSach.value)
-);
-
-const loadBooks = (page = 1) => {
-  bookStore.fetchBooks({
-    search: search.value || undefined,
-    maNXB: selectedNXB.value || undefined,
-    namXuatBan: namXuatBan.value || undefined,
-    chiConSach: chiConSach.value ? 'true' : undefined,
-    sort: sortBy.value,
-    page,
-    limit: 12
-  });
-};
-
-const applyFilters = (page = 1) => {
-  router.replace({
-    path: '/books',
-    query: {
-      search: search.value || undefined,
-      maNXB: selectedNXB.value || undefined,
-      namXuatBan: namXuatBan.value || undefined,
-      chiConSach: chiConSach.value ? 'true' : undefined,
-      sort: sortBy.value !== 'newest' ? sortBy.value : undefined
-    }
-  });
-  loadBooks(page);
-};
-
-const resetFilters = () => {
-  search.value = '';
-  selectedNXB.value = '';
-  namXuatBan.value = '';
-  chiConSach.value = false;
-  sortBy.value = 'newest';
-  applyFilters(1);
-};
-
-const changePage = (p) => {
-  loadBooks(p);
-  listTopRef.value?.scrollIntoView({ behavior: 'smooth' });
-};
-
-watch(
-  () => route.query.search,
-  (val) => {
-    search.value = val || '';
-    loadBooks(1);
-  }
-);
-
-onMounted(() => {
-  bookStore.fetchPublishers();
-  loadBooks(1);
-});
-</script>
-
-================
 File: frontend/src/views/client/ProfileView.vue
 ================
 <template>
@@ -4431,6 +3638,543 @@ exports.updateBanSao = async (req, res) => {
 };
 
 ================
+File: backend/src/seed.js
+================
+require('dotenv').config();
+const connectDB = require('./config/db');
+const NhanVien = require('./models/NhanVien');
+const DocGia = require('./models/DocGia');
+const NhaXuatBan = require('./models/NhaXuatBan');
+const Sach = require('./models/Sach');
+const TheoDoiMuonSach = require('./models/TheoDoiMuonSach');
+
+const seedData = async () => {
+  try {
+    await connectDB();
+
+    await Promise.all([
+      NhanVien.deleteMany({}),
+      DocGia.deleteMany({}),
+      NhaXuatBan.deleteMany({}),
+      Sach.deleteMany({}),
+      TheoDoiMuonSach.deleteMany({})
+    ]);
+
+    // 1. Khởi tạo Nhân viên (QuanLy & ThuThu)
+    const [nv1, nv2, nv3] = await Promise.all([
+      NhanVien.create({
+        MSNV: 'NV001',
+        HoTenNV: 'Nguyễn Quản Lý',
+        Password: '123456',
+        ChucVu: 'QuanLy',
+        DiaChi: 'Quận Ninh Kiều, Cần Thơ',
+        SoDienThoai: '0901000001'
+      }),
+      NhanVien.create({
+        MSNV: 'NV002',
+        HoTenNV: 'Trần Thị Thu Thư',
+        Password: '123456',
+        ChucVu: 'ThuThu',
+        DiaChi: 'Quận Bình Thủy, Cần Thơ',
+        SoDienThoai: '0901000002'
+      }),
+      NhanVien.create({
+        MSNV: 'NV003',
+        HoTenNV: 'Lê Minh Khoa',
+        Password: '123456',
+        ChucVu: 'ThuThu',
+        DiaChi: 'Quận Cái Răng, Cần Thơ',
+        SoDienThoai: '0901000003'
+      })
+    ]);
+
+    // 2. Khởi tạo Độc giả (Đủ HoatDong, CanhBao, BiKhoa & Nam, Nữ, Khác)
+    // Số liệu SoSachDangMuon và TongNoPhat đồng bộ với danh sách TheoDoiMuonSach bên dưới
+    const [dg1, dg2, dg3, dg4, dg5, dg6] = await Promise.all([
+      DocGia.create({
+        MaDocGia: 'DG001',
+        HoLot: 'Trần Văn',
+        Ten: 'An',
+        NgaySinh: new Date('2003-05-15'),
+        Phai: 'Nam',
+        DiaChi: 'Đường 3/2, Ninh Kiều, Cần Thơ',
+        DienThoai: '0912000001',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'HoatDong',
+        SoSachDangMuon: 2, // S001-01, S008-01 (S003-01 đang DaDuyet chưa nhận)
+        TongNoPhat: 0
+      }),
+      DocGia.create({
+        MaDocGia: 'DG002',
+        HoLot: 'Nguyễn Thị',
+        Ten: 'Bình',
+        NgaySinh: new Date('2002-11-20'),
+        Phai: 'Nữ',
+        DiaChi: 'Đường Mậu Thân, Ninh Kiều, Cần Thơ',
+        DienThoai: '0912000002',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'BiKhoa',
+        SoSachDangMuon: 1, // S002-01 (QuaHan)
+        TongNoPhat: 79000 // Nợ tiền đền mất sách S005-01
+      }),
+      DocGia.create({
+        MaDocGia: 'DG003',
+        HoLot: 'Lê Hoàng',
+        Ten: 'Cường',
+        NgaySinh: new Date('2004-02-10'),
+        Phai: 'Nam',
+        DiaChi: 'Quận Cái Răng, Cần Thơ',
+        DienThoai: '0912000003',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'CanhBao',
+        SoSachDangMuon: 0, // S004 đang ChoDuyet
+        TongNoPhat: 15000 // Nợ phạt trả trễ sách S007-01
+      }),
+      DocGia.create({
+        MaDocGia: 'DG004',
+        HoLot: 'Phạm Minh',
+        Ten: 'Duy',
+        NgaySinh: new Date('2001-08-03'),
+        Phai: 'Nam',
+        DiaChi: 'Đường Nguyễn Văn Cừ, Ninh Kiều, Cần Thơ',
+        DienThoai: '0912000004',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'HoatDong',
+        SoSachDangMuon: 0,
+        TongNoPhat: 0
+      }),
+      DocGia.create({
+        MaDocGia: 'DG005',
+        HoLot: 'Võ Ngọc',
+        Ten: 'Hân',
+        NgaySinh: new Date('2003-12-25'),
+        Phai: 'Nữ',
+        DiaChi: 'Quận Ninh Kiều, Cần Thơ',
+        DienThoai: '0912000005',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'HoatDong',
+        SoSachDangMuon: 0,
+        TongNoPhat: 0
+      }),
+      DocGia.create({
+        MaDocGia: 'DG006',
+        HoLot: 'Đặng Gia',
+        Ten: 'Bảo',
+        NgaySinh: new Date('2003-09-14'),
+        Phai: 'Khác',
+        DiaChi: 'Quận Bình Thủy, Cần Thơ',
+        DienThoai: '0912000006',
+        Password: '123456',
+        TrangThaiTaiKhoan: 'HoatDong',
+        SoSachDangMuon: 1, // S012-01 (DangMuon, đã gia hạn 2 lần)
+        TongNoPhat: 0
+      })
+    ]);
+
+    // 3. Khởi tạo Nhà xuất bản
+    const [nxb1, nxb2, nxb3, nxb4, nxb5] = await Promise.all([
+      NhaXuatBan.create({ MaNXB: 'NXB001', TenNXB: 'Nhà Xuất Bản Trẻ', DiaChi: '161B Lý Chính Thắng, Quận 3, TP.HCM' }),
+      NhaXuatBan.create({ MaNXB: 'NXB002', TenNXB: 'NXB Giáo Dục Việt Nam', DiaChi: '81 Trần Hưng Đạo, Hoàn Kiếm, Hà Nội' }),
+      NhaXuatBan.create({ MaNXB: 'NXB003', TenNXB: 'NXB Tổng Hợp TP.HCM', DiaChi: '62 Nguyễn Thị Minh Khai, Quận 1, TP.HCM' }),
+      NhaXuatBan.create({ MaNXB: 'NXB004', TenNXB: 'NXB Kim Đồng', DiaChi: '55 Quang Trung, Hai Bà Trưng, Hà Nội' }),
+      NhaXuatBan.create({ MaNXB: 'NXB005', TenNXB: 'NXB Lao Động', DiaChi: '175 Giảng Võ, Đống Đa, Hà Nội' })
+    ]);
+
+    // 4. Khởi tạo Sách (Đầy đủ MoTa, AnhBia và toàn bộ trạng thái bản sao)
+    const sachTemplates = [
+      {
+        MaSach: 'S001',
+        TenSach: 'Python và Ứng dụng Lập Trình Web',
+        DonGia: 199000,
+        NamXuatBan: 2024,
+        MaNXB: nxb1._id,
+        NguonGocTacGia: 'Đào Xuân Hiệp, Huỳnh Lê Trường Phát',
+        AnhBia: 'https://bizweb.dktcdn.net/100/180/408/products/python-bia.jpg?v=1716207617230',
+        MoTa: 'Cẩm nang lập trình web toàn diện từ HTML, CSS, JavaScript, DOM đến xử lý bất đồng bộ AJAX, SQL và bảo mật ứng dụng.'
+      },
+      {
+        MaSach: 'S002',
+        TenSach: 'Giáo Trình Cấu Trúc Dữ Liệu Và Giải Thuật',
+        DonGia: 145000,
+        NamXuatBan: 2022,
+        MaNXB: nxb2._id,
+        NguonGocTacGia: 'Đỗ Trung Kiên, Đặng Xuân Thọ',
+        AnhBia: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRSxs_yjjeVvvPveyvbK7FJTRaewBiKI9gofTVfmKRmCXb_cLB1yeWv7K4&s=10',
+        MoTa: 'Giáo trình nền tảng về phân tích giải thuật, đệ quy, danh sách liên kết, ngăn xếp, hàng đợi, cây và các thuật toán tìm kiếm, sắp xếp.'
+      },
+      {
+        MaSach: 'S003',
+        TenSach: 'Clean Code - Mã Sạch Và Con Đường Trở Thành Lập Trình Viên Giỏi',
+        DonGia: 386000,
+        NamXuatBan: 2022,
+        MaNXB: nxb3._id,
+        NguonGocTacGia: 'Robert C. Martin',
+        AnhBia: 'https://bizweb.dktcdn.net/thumb/grande/100/180/408/products/clean-code.jpg?v=1649847195810',
+        MoTa: 'Cẩm nang thực hành viết mã nguồn sạch, dễ đọc, dễ bảo trì và tái cấu trúc hệ thống phần mềm chuyên nghiệp.'
+      },
+      {
+        MaSach: 'S004',
+        TenSach: 'Designing Data-Intensive Applications - Thiết Kế Hệ Thống Dữ Liệu Chuyên Sâu',
+        DonGia: 350000,
+        NamXuatBan: 2024,
+        MaNXB: nxb3._id,
+        NguonGocTacGia: 'Martin Kleppmann',
+        AnhBia: 'https://bizweb.dktcdn.net/100/580/651/products/designing-data-intensive-applications-2nd-edition-sach-itbook-thiet-ke-he-thong-du-lieu-chuyen-sau-89ebook-martin-kleppmann-chris-riccomini-2026.png?v=1774040486027',
+        MoTa: 'Phân tích chuyên sâu về kiến trúc lưu trữ dữ liệu, sao chép (replication), phân mảnh (partitioning) và độ tin cậy của hệ thống phân tán.'
+      },
+      {
+        MaSach: 'S005',
+        TenSach: 'Nhà Giả Kim',
+        DonGia: 79000,
+        NamXuatBan: 2020,
+        MaNXB: nxb1._id,
+        NguonGocTacGia: 'Paulo Coelho',
+        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/n/h/nha-gia-kim-b.jpg',
+        MoTa: 'Hành trình theo đuổi vận mệnh và lắng nghe tiếng gọi trái tim của chàng chăn cừu Santiago.'
+      },
+      {
+        MaSach: 'S006',
+        TenSach: 'Đắc Nhân Tâm',
+        DonGia: 86000,
+        NamXuatBan: 2021,
+        MaNXB: nxb3._id,
+        NguonGocTacGia: 'Dale Carnegie',
+        AnhBia: 'https://cdn1.fahasa.com/media/flashmagazine/images/page_images/dac_nhan_tam/2024_06_10_11_08_00_1-390x510.jpg',
+        MoTa: 'Nghệ thuật thu phục lòng người, giao tiếp ứng xử và tạo dựng thiện cảm bền vững trong cuộc sống.'
+      },
+      {
+        MaSach: 'S007',
+        TenSach: 'Tuổi Trẻ Đáng Giá Bao Nhiêu',
+        DonGia: 90000,
+        NamXuatBan: 2022,
+        MaNXB: nxb1._id,
+        NguonGocTacGia: 'Rosie Nguyễn',
+        AnhBia: 'https://cdn2.tuoitre.vn/nld/2018/3/24/sach-1521858607292758740290.jpg',
+        MoTa: 'Những trải nghiệm thực tế giúp người trẻ định hướng bản thân, rèn luyện kỹ năng và tự học hiệu quả.'
+      },
+      {
+        MaSach: 'S008',
+        TenSach: 'MongoDB in Action',
+        DonGia: 320000,
+        NamXuatBan: 2016,
+        MaNXB: nxb2._id,
+        NguonGocTacGia: 'Kyle Banker',
+        AnhBia: 'https://d28hgpri8am2if.cloudfront.net/book_images/onix/cvr9781638353560/mongodb-in-action-9781638353560_hr.jpg',
+        MoTa: 'Hướng dẫn thực hành cơ sở dữ liệu hướng tài liệu MongoDB: thiết kế schema NoSQL, truy vấn Aggregation, đánh chỉ mục và mở rộng hệ thống.'
+      },
+      {
+        MaSach: 'S009',
+        TenSach: 'Vue.js 3 Design Patterns and Best Practices',
+        DonGia: 135000,
+        NamXuatBan: 2024,
+        MaNXB: nxb2._id,
+        NguonGocTacGia: 'Pablo David Garaguso',
+        AnhBia: 'https://m.media-amazon.com/images/I/61Ip4W9rAbL._AC_UF1000,1000_QL80_.jpg',
+        MoTa: 'Làm chủ Composition Patterns, quản lý trạng thái tập trung và tối ưu hóa giao diện SPA.'
+      },
+      {
+        MaSach: 'S010',
+        TenSach: 'Dế Mèn Phiêu Lưu Ký',
+        DonGia: 65000,
+        NamXuatBan: 2019,
+        MaNXB: nxb4._id,
+        NguonGocTacGia: 'Tô Hoài',
+        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/d/e/de_men_phieu_luu_ky_mh_truong_qua_tb_2026.jpg',
+        MoTa: 'Tác phẩm văn học thiếu nhi kinh điển Việt Nam kể về chuyến phiêu lưu đầy bài học trưởng thành của Dế Mèn.'
+      },
+      {
+        MaSach: 'S011',
+        TenSach: 'Kính Vạn Hoa - Tập 1',
+        DonGia: 95000,
+        NamXuatBan: 2021,
+        MaNXB: nxb4._id,
+        NguonGocTacGia: 'Nguyễn Nhật Ánh',
+        AnhBia: 'https://cdn1.fahasa.com/media/catalog/product/8/9/8935036685926.jpg',
+        MoTa: 'Những câu chuyện học trò hóm hỉnh, trong sáng xoay quanh bộ ba Quý Ròm, Tiểu Long và nhỏ Hạnh.'
+      },
+      {
+        MaSach: 'S012',
+        TenSach: 'Tư Duy Nhanh Và Chậm',
+        DonGia: 199000,
+        NamXuatBan: 2023,
+        MaNXB: nxb5._id,
+        NguonGocTacGia: 'Daniel Kahneman',
+        AnhBia: 'https://www.fahasa.com/blog/wp-content/uploads/2025/03/thinking-sach.jpg',
+        MoTa: 'Khám phá hai hệ thống tư duy chi phối mọi quyết định, cảm xúc và sai lệch nhận thức của con người.'
+      }
+    ];
+
+    const books = [];
+    for (const tpl of sachTemplates) {
+      const banSao = [
+        { MaBanSao: `${tpl.MaSach}-01`, TinhTrangVatLy: 'Moi', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' },
+        { MaBanSao: `${tpl.MaSach}-02`, TinhTrangVatLy: 'Tot', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' },
+        { MaBanSao: `${tpl.MaSach}-03`, TinhTrangVatLy: 'Moi', TrangThaiLuuThong: 'SanSang', GhiChuVatLy: '' }
+      ];
+
+      // Đồng bộ trạng thái vật lý và lưu thông với các phiếu mượn bên dưới
+      if (tpl.MaSach === 'S001') {
+        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG001 đang mượn
+      }
+      if (tpl.MaSach === 'S002') {
+        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG002 đang giữ quá hạn
+      }
+      if (tpl.MaSach === 'S003') {
+        banSao[0].TrangThaiLuuThong = 'DaDatCho'; // DG001 đã được duyệt chờ lấy
+      }
+      if (tpl.MaSach === 'S005') {
+        banSao[0].TinhTrangVatLy = 'DaMat';
+        banSao[0].TrangThaiLuuThong = 'NgungLuuThong';
+        banSao[0].GhiChuVatLy = 'Độc giả DG002 làm mất sách.';
+      }
+      if (tpl.MaSach === 'S006') {
+        banSao[0].TinhTrangVatLy = 'Tot'; // DG004 đã trả nguyên vẹn
+        banSao[2].TinhTrangVatLy = 'HuHongNang';
+        banSao[2].TrangThaiLuuThong = 'BaoTri';
+        banSao[2].GhiChuVatLy = 'Bung gáy, thấm nước sau khi DG006 trả, đang chờ phục chế.';
+      }
+      if (tpl.MaSach === 'S008') {
+        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG001 đang mượn
+      }
+      if (tpl.MaSach === 'S009') {
+        banSao[1].TinhTrangVatLy = 'RachNhe';
+        banSao[1].TrangThaiLuuThong = 'SanSang';
+        banSao[1].GhiChuVatLy = 'Rách nhẹ mép trang 42, đã gia cố băng keo trong.';
+      }
+      if (tpl.MaSach === 'S012') {
+        banSao[0].TrangThaiLuuThong = 'DangMuon'; // DG006 đang mượn
+      }
+
+      // Dùng Sach.create để kích hoạt pre('save') tự tính SoQuyen và SoQuyenKhaDung
+      books.push(await Sach.create({ ...tpl, BanSao: banSao }));
+    }
+
+    // 5. Khởi tạo Theo dõi mượn sách (Đủ 10 trạng thái, 5 loại sự cố, lịch sử gia hạn)
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    await TheoDoiMuonSach.create([
+      // 1. DangMuon (có 1 lần gia hạn) - DG001 mượn S001-01
+      {
+        MaDocGia: dg1._id,
+        MaSach: books[0]._id,
+        MaBanSao: 'S001-01',
+        MSNV: nv2._id,
+        TrangThai: 'DangMuon',
+        NgayDangKy: new Date(now - 12 * day),
+        HanLaySach: new Date(now - 10 * day),
+        NgayMuon: new Date(now - 11 * day),
+        HanTra: new Date(now + 10 * day),
+        SoLanGiaHan: 1,
+        LichSuGiaHan: [
+          {
+            NgayGiaHan: new Date(now - 1 * day),
+            HanTraCu: new Date(now + 3 * day),
+            HanTraMoi: new Date(now + 10 * day)
+          }
+        ]
+      },
+      // 2. DangMuon (mới mượn, chưa gia hạn) - DG001 mượn S008-01
+      {
+        MaDocGia: dg1._id,
+        MaSach: books[7]._id,
+        MaBanSao: 'S008-01',
+        MSNV: nv2._id,
+        TrangThai: 'DangMuon',
+        NgayDangKy: new Date(now - 3 * day),
+        HanLaySach: new Date(now - 1 * day),
+        NgayMuon: new Date(now - 2 * day),
+        HanTra: new Date(now + 12 * day)
+      },
+      // 3. DaDuyet (đã giữ chỗ S003-01, chờ độc giả đến nhận) - DG001
+      {
+        MaDocGia: dg1._id,
+        MaSach: books[2]._id,
+        MaBanSao: 'S003-01',
+        MSNV: nv2._id,
+        TrangThai: 'DaDuyet',
+        NgayDangKy: new Date(now - 1 * day),
+        HanLaySach: new Date(now + 1 * day)
+      },
+      // 4. QuaHan (chưa trả, hệ thống ghi nhận sự cố quá hạn) - DG002 mượn S002-01
+      {
+        MaDocGia: dg2._id,
+        MaSach: books[1]._id,
+        MaBanSao: 'S002-01',
+        MSNV: nv2._id,
+        TrangThai: 'QuaHan',
+        NgayDangKy: new Date(now - 20 * day),
+        HanLaySach: new Date(now - 18 * day),
+        NgayMuon: new Date(now - 19 * day),
+        HanTra: new Date(now - 5 * day),
+        SuCo: {
+          LoaiSuCo: 'QuaHan',
+          MoTa: 'Hệ thống tự động ghi nhận quá hạn trả sách 5 ngày.',
+          TienPhat: 0,
+          DaThanhToanPhat: true
+        }
+      },
+      // 5. MatSach (sự cố MatSach, chưa thanh toán phạt -> DG002 bị khóa) - DG002 mượn S005-01
+      {
+        MaDocGia: dg2._id,
+        MaSach: books[4]._id,
+        MaBanSao: 'S005-01',
+        MSNV: nv2._id,
+        TrangThai: 'MatSach',
+        NgayDangKy: new Date(now - 30 * day),
+        HanLaySach: new Date(now - 28 * day),
+        NgayMuon: new Date(now - 29 * day),
+        HanTra: new Date(now - 15 * day),
+        NgayTra: new Date(now - 10 * day),
+        SuCo: {
+          LoaiSuCo: 'MatSach',
+          MoTa: 'Độc giả làm mất sách, đền bù 100% giá bìa.',
+          TienPhat: 79000,
+          DaThanhToanPhat: false
+        }
+      },
+      // 6. ChoDuyet (yêu cầu mới, chưa gán bản sao & nhân viên) - DG003 đặt S004
+      {
+        MaDocGia: dg3._id,
+        MaSach: books[3]._id,
+        TrangThai: 'ChoDuyet',
+        NgayDangKy: new Date(now - 2 * 3600 * 1000)
+      },
+      // 7. TraTre (đã trả trễ 3 ngày, chưa đóng phạt -> DG003 ở trạng thái CanhBao) - DG003 mượn S007-01
+      {
+        MaDocGia: dg3._id,
+        MaSach: books[6]._id,
+        MaBanSao: 'S007-01',
+        MSNV: nv3._id,
+        TrangThai: 'TraTre',
+        NgayDangKy: new Date(now - 18 * day),
+        HanLaySach: new Date(now - 16 * day),
+        NgayMuon: new Date(now - 17 * day),
+        HanTra: new Date(now - 3 * day),
+        NgayTra: new Date(now),
+        SuCo: {
+          LoaiSuCo: 'QuaHan',
+          MoTa: 'Trả sách trễ hạn 3 ngày (5.000đ/ngày).',
+          TienPhat: 15000,
+          DaThanhToanPhat: false
+        }
+      },
+      // 8. DaTra (trả đúng hạn, không sự cố) - DG004 mượn S006-01
+      {
+        MaDocGia: dg4._id,
+        MaSach: books[5]._id,
+        MaBanSao: 'S006-01',
+        MSNV: nv1._id,
+        TrangThai: 'DaTra',
+        NgayDangKy: new Date(now - 15 * day),
+        HanLaySach: new Date(now - 13 * day),
+        NgayMuon: new Date(now - 14 * day),
+        HanTra: new Date(now),
+        NgayTra: new Date(now - 2 * day),
+        SuCo: {
+          LoaiSuCo: 'KhongCo',
+          MoTa: '',
+          TienPhat: 0,
+          DaThanhToanPhat: true
+        }
+      },
+      // 9. DaHuy (độc giả tự hủy phiếu khi đang chờ duyệt) - DG004 đặt S010
+      {
+        MaDocGia: dg4._id,
+        MaSach: books[9]._id,
+        TrangThai: 'DaHuy',
+        NgayDangKy: new Date(now - 6 * day)
+      },
+      // 10. DaTra (có sự cố RachNhe nhưng đã thanh toán phạt) - DG005 mượn S009-02
+      {
+        MaDocGia: dg5._id,
+        MaSach: books[8]._id,
+        MaBanSao: 'S009-02',
+        MSNV: nv3._id,
+        TrangThai: 'DaTra',
+        NgayDangKy: new Date(now - 14 * day),
+        HanLaySach: new Date(now - 12 * day),
+        NgayMuon: new Date(now - 13 * day),
+        HanTra: new Date(now + 1 * day),
+        NgayTra: new Date(now - 1 * day),
+        SuCo: {
+          LoaiSuCo: 'RachNhe',
+          MoTa: 'Làm rách nhẹ trang 42, đã thu phí bồi thường bảo trì.',
+          TienPhat: 20000,
+          DaThanhToanPhat: true
+        }
+      },
+      // 11. TuChoi (thủ thư từ chối phiếu đăng ký) - DG005 đặt S011
+      {
+        MaDocGia: dg5._id,
+        MaSach: books[10]._id,
+        MSNV: nv2._id,
+        TrangThai: 'TuChoi',
+        NgayDangKy: new Date(now - 8 * day),
+        SuCo: {
+          LoaiSuCo: 'KhongCo',
+          MoTa: 'Từ chối do thư viện tạm ngưng phục vụ mượn về cuối tuần kiểm kê.',
+          TienPhat: 0,
+          DaThanhToanPhat: true
+        }
+      },
+      // 12. DangMuon (đã gia hạn tối đa 2 lần) - DG006 mượn S012-01
+      {
+        MaDocGia: dg6._id,
+        MaSach: books[11]._id,
+        MaBanSao: 'S012-01',
+        MSNV: nv1._id,
+        TrangThai: 'DangMuon',
+        NgayDangKy: new Date(now - 22 * day),
+        HanLaySach: new Date(now - 20 * day),
+        NgayMuon: new Date(now - 21 * day),
+        HanTra: new Date(now + 7 * day),
+        SoLanGiaHan: 2,
+        LichSuGiaHan: [
+          {
+            NgayGiaHan: new Date(now - 8 * day),
+            HanTraCu: new Date(now - 7 * day),
+            HanTraMoi: new Date(now)
+          },
+          {
+            NgayGiaHan: new Date(now - 1 * day),
+            HanTraCu: new Date(now),
+            HanTraMoi: new Date(now + 7 * day)
+          }
+        ]
+      },
+      // 13. HuHong (sự cố HuHongNang, đã thanh toán phạt, sách S006-03 chuyển sang BaoTri) - DG006
+      {
+        MaDocGia: dg6._id,
+        MaSach: books[5]._id,
+        MaBanSao: 'S006-03',
+        MSNV: nv1._id,
+        TrangThai: 'HuHong',
+        NgayDangKy: new Date(now - 40 * day),
+        HanLaySach: new Date(now - 38 * day),
+        NgayMuon: new Date(now - 39 * day),
+        HanTra: new Date(now - 25 * day),
+        NgayTra: new Date(now - 26 * day),
+        SuCo: {
+          LoaiSuCo: 'HuHongNang',
+          MoTa: 'Sách bị thấm nước và bung gáy nặng, độc giả đã thanh toán phí đền bù.',
+          TienPhat: 86000,
+          DaThanhToanPhat: true
+        }
+      }
+    ]);
+
+    console.log('Khởi tạo dữ liệu mẫu thành công (3 NV, 6 ĐG, 5 NXB, 12 Sách, 13 Phiếu mượn)!');
+    process.exit(0);
+  } catch (error) {
+    console.error('Lỗi khi nạp dữ liệu mẫu:', error);
+    process.exit(1);
+  }
+};
+
+seedData();
+
+================
 File: frontend/src/views/admin/BorrowManageView.vue
 ================
 <template>
@@ -4744,6 +4488,272 @@ const handleReturnConfirm = async ({ id, tinhTrang, moTa }) => {
 };
 
 onMounted(loadBorrows);
+</script>
+
+================
+File: frontend/src/views/client/BooksView.vue
+================
+<template>
+  <div ref="listTopRef" class="space-y-6">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h1 class="text-2xl font-bold text-slate-800">Kho sách Thư viện</h1>
+      <p class="mt-1 text-sm text-slate-500">Tra cứu theo tên sách, tác giả, nhà xuất bản và năm xuất bản.</p>
+
+      <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <input
+          v-model="search"
+          type="text"
+          placeholder="Tìm theo tên sách, mã sách hoặc tác giả..."
+          class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          @keyup.enter="applyFilters(1)"
+        />
+        <select
+          v-model="selectedNXB"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          @change="applyFilters(1)"
+        >
+          <option value="">Tất cả Nhà xuất bản</option>
+          <option v-for="nxb in bookStore.publishers" :key="nxb._id" :value="nxb._id">
+            {{ nxb.TenNXB }}
+          </option>
+        </select>
+        <input
+          v-model="namXuatBan"
+          type="number"
+          placeholder="Năm XB"
+          class="w-full sm:w-28 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          @keyup.enter="applyFilters(1)"
+        />
+        <button
+          class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+          @click="applyFilters(1)"
+        >
+          Tìm kiếm
+        </button>
+        <button
+          v-if="hasActiveFilter"
+          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          @click="resetFilters"
+        >
+          Đặt lại
+        </button>
+      </div>
+
+      <div class="mt-3 flex items-center">
+        <label class="inline-flex items-center gap-2 text-sm text-slate-600 cursor-pointer">
+          <input
+            v-model="chiConSach"
+            type="checkbox"
+            class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+            @change="applyFilters(1)"
+          />
+          <span>Chỉ hiện sách còn bản sao</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Thanh trạng thái kết quả & sắp xếp -->
+    <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center text-sm text-slate-600">
+      <span>
+        Hiển thị <strong>{{ bookStore.books.length }}</strong> / <strong>{{ bookStore.pagination.total }}</strong> kết quả
+      </span>
+      <div class="flex items-center gap-2">
+        <span>Sắp xếp:</span>
+        <select
+          v-model="sortBy"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          @change="applyFilters(1)"
+        >
+          <option value="newest">Mới nhất</option>
+          <option value="name_asc">Tên A–Z</option>
+          <option value="available_desc">Còn sách sẵn sàng</option>
+        </select>
+      </div>
+    </div>
+
+    <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải dữ liệu...</div>
+
+    <div v-else-if="bookStore.books.length === 0" class="rounded-xl bg-white py-12 text-center text-slate-500">
+      Không tìm thấy đầu sách phù hợp.
+    </div>
+
+    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        v-for="book in bookStore.books"
+        :key="book._id"
+        class="group flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:shadow-xl"
+      >
+        <div>
+          <router-link
+            :to="`/books/${book._id}`"
+            class="flex h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-3 transition-colors duration-300 group-hover:bg-indigo-50/40"
+          >
+            <img
+              v-if="book.AnhBia"
+              :src="book.AnhBia"
+              :alt="book.TenSach"
+              class="h-full w-auto rounded object-contain shadow-sm transition-transform duration-300 ease-out group-hover:scale-105"
+            />
+            <div
+              v-else
+              class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300 transition-transform duration-300 group-hover:scale-105 group-hover:text-indigo-500"
+            >
+              <BookOpen class="h-10 w-10" />
+              <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
+            </div>
+          </router-link>
+
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-100">
+                {{ book.MaSach }}
+              </span>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                :class="
+                  book.SoQuyenKhaDung > 0
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-rose-100 text-rose-700'
+                "
+              >
+                {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen}` : 'Hết sách' }}
+              </span>
+            </div>
+
+            <router-link :to="`/books/${book._id}`">
+              <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2 transition-colors duration-200 group-hover:text-indigo-600">
+                {{ book.TenSach }}
+              </h2>
+            </router-link>
+            <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
+            <p class="mt-0.5 text-xs text-slate-400">
+              NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 transition-colors group-hover:border-indigo-100">
+          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">
+            {{ book.TheLoai || 'Tổng hợp' }}
+          </span>
+          <router-link
+            :to="`/books/${book._id}`"
+            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow group-hover:bg-indigo-700"
+          >
+            Xem chi tiết
+          </router-link>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="bookStore.pagination.totalPages > 1"
+      class="flex flex-wrap items-center justify-center gap-2 pt-2"
+    >
+      <button
+        :disabled="bookStore.pagination.page <= 1"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+        @click="changePage(bookStore.pagination.page - 1)"
+      >
+        Trước
+      </button>
+      <button
+        v-for="p in bookStore.pagination.totalPages"
+        :key="p"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium"
+        :class="
+          p === bookStore.pagination.page
+            ? 'bg-indigo-600 text-white'
+            : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+        "
+        @click="changePage(p)"
+      >
+        {{ p }}
+      </button>
+      <button
+        :disabled="bookStore.pagination.page >= bookStore.pagination.totalPages"
+        class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+        @click="changePage(bookStore.pagination.page + 1)"
+      >
+        Sau
+      </button>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { BookOpen } from 'lucide-vue-next';
+import { useBookStore } from '../../stores/bookStore';
+
+const route = useRoute();
+const router = useRouter();
+const bookStore = useBookStore();
+
+const listTopRef = ref(null);
+const search = ref(route.query.search || '');
+const selectedNXB = ref(route.query.maNXB || '');
+const namXuatBan = ref(route.query.namXuatBan || '');
+const chiConSach = ref(route.query.chiConSach === 'true');
+const sortBy = ref(route.query.sort || 'newest');
+
+const hasActiveFilter = computed(
+  () => !!(search.value || selectedNXB.value || namXuatBan.value || chiConSach.value)
+);
+
+const loadBooks = (page = 1) => {
+  bookStore.fetchBooks({
+    search: search.value || undefined,
+    maNXB: selectedNXB.value || undefined,
+    namXuatBan: namXuatBan.value || undefined,
+    chiConSach: chiConSach.value ? 'true' : undefined,
+    sort: sortBy.value,
+    page,
+    limit: 12
+  });
+};
+
+const applyFilters = (page = 1) => {
+  router.replace({
+    path: '/books',
+    query: {
+      search: search.value || undefined,
+      maNXB: selectedNXB.value || undefined,
+      namXuatBan: namXuatBan.value || undefined,
+      chiConSach: chiConSach.value ? 'true' : undefined,
+      sort: sortBy.value !== 'newest' ? sortBy.value : undefined
+    }
+  });
+  loadBooks(page);
+};
+
+const resetFilters = () => {
+  search.value = '';
+  selectedNXB.value = '';
+  namXuatBan.value = '';
+  chiConSach.value = false;
+  sortBy.value = 'newest';
+  applyFilters(1);
+};
+
+const changePage = (p) => {
+  loadBooks(p);
+  listTopRef.value?.scrollIntoView({ behavior: 'smooth' });
+};
+
+watch(
+  () => route.query.search,
+  (val) => {
+    search.value = val || '';
+    loadBooks(1);
+  }
+);
+
+onMounted(() => {
+  bookStore.fetchPublishers();
+  loadBooks(1);
+});
 </script>
 
 ================
@@ -5540,19 +5550,25 @@ File: frontend/src/views/client/BookDetailView.vue
   <div v-else-if="book" class="space-y-6">
     <button
       type="button"
-      class="inline-flex items-center text-sm text-indigo-600 hover:underline"
+      class="group inline-flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
       @click="$router.back()"
     >
-      ← Quay lại trang trước
+      <span class="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+      <span>Quay lại trang trước</span>
     </button>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
       <div class="flex flex-col justify-between gap-6 md:flex-row md:items-start">
         <div class="flex flex-col gap-5 sm:flex-row">
-          <div class="w-40 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-slate-100 aspect-[2/3]">
-            <img v-if="book.AnhBia" :src="book.AnhBia" :alt="book.TenSach" class="h-full w-full object-cover" />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center text-indigo-300">
-              <BookOpen class="h-10 w-10" />
+          <div class="group w-40 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-slate-100 aspect-[2/3] shadow-sm transition-all duration-300 hover:border-indigo-300 hover:shadow-md">
+            <img
+              v-if="book.AnhBia"
+              :src="book.AnhBia"
+              :alt="book.TenSach"
+              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center text-indigo-300 transition-colors group-hover:text-indigo-500">
+              <BookOpen class="h-10 w-10 transition-transform duration-300 group-hover:scale-110" />
             </div>
           </div>
 
@@ -5571,7 +5587,7 @@ File: frontend/src/views/client/BookDetailView.vue
           </div>
         </div>
 
-        <div class="rounded-xl bg-slate-50 p-4 text-center md:min-w-[220px]">
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-4 text-center transition-all duration-300 hover:border-indigo-200 hover:bg-indigo-50/30 hover:shadow-sm md:min-w-[220px]">
           <p class="text-xs text-slate-500">Bản sao sẵn sàng</p>
           <p class="mt-1 text-3xl font-bold text-indigo-600">
             {{ book.SoQuyenKhaDung }} <span class="text-base font-normal text-slate-400">/ {{ book.SoQuyen }}</span>
@@ -5580,7 +5596,7 @@ File: frontend/src/views/client/BookDetailView.vue
           <button
             v-if="auth.isReader"
             :disabled="book.SoQuyenKhaDung <= 0 || borrowing || !!borrowBlockReason"
-            class="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none"
             @click="showBorrowModal = true"
           >
             {{ borrowing ? 'Đang gửi...' : book.SoQuyenKhaDung > 0 ? 'Đăng ký mượn sách' : 'Đã hết sách' }}
@@ -5594,14 +5610,14 @@ File: frontend/src/views/client/BookDetailView.vue
           <router-link
             v-if="borrowSuccess"
             to="/my-borrows"
-            class="mt-2 block w-full rounded-lg border border-indigo-600 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+            class="mt-2 block w-full rounded-lg border border-indigo-600 px-4 py-2 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-50"
           >
             Xem phiếu mượn của tôi →
           </router-link>
           <router-link
             v-else-if="!auth.isAuthenticated"
             to="/login"
-            class="mt-4 block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+            class="mt-4 block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md"
           >
             Đăng nhập để mượn
           </router-link>
@@ -5624,19 +5640,27 @@ File: frontend/src/views/client/BookDetailView.vue
         <table class="w-full text-left text-sm">
           <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
-              <th class="py-2 pr-4">Mã bản sao</th>
-              <th class="py-2 pr-4">Tình trạng vật lý</th>
-              <th class="py-2 pr-4">Trạng thái lưu thông</th>
-              <th class="py-2">Ghi chú</th>
+              <th class="px-3 py-2.5">Mã bản sao</th>
+              <th class="px-3 py-2.5">Tình trạng vật lý</th>
+              <th class="px-3 py-2.5">Trạng thái lưu thông</th>
+              <th class="px-3 py-2.5">Ghi chú</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr v-for="copy in book.BanSao" :key="copy.MaBanSao">
-              <td class="py-2.5 pr-4 font-medium text-slate-800">{{ copy.MaBanSao }}</td>
-              <td class="py-2.5 pr-4">{{ labelOf(TINH_TRANG_VAT_LY_LABELS, copy.TinhTrangVatLy) }}</td>
-              <td class="py-2.5 pr-4">
+            <tr
+              v-for="copy in book.BanSao"
+              :key="copy.MaBanSao"
+              class="group transition-colors duration-150 hover:bg-indigo-50/50"
+            >
+              <td class="px-3 py-2.5 font-mono font-medium text-slate-800 transition-colors group-hover:text-indigo-600">
+                {{ copy.MaBanSao }}
+              </td>
+              <td class="px-3 py-2.5 text-slate-700">
+                {{ labelOf(TINH_TRANG_VAT_LY_LABELS, copy.TinhTrangVatLy) }}
+              </td>
+              <td class="px-3 py-2.5">
                 <span
-                  class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  class="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium transition-transform duration-150 group-hover:scale-105"
                   :class="
                     copy.TrangThaiLuuThong === 'SanSang'
                       ? 'bg-emerald-100 text-emerald-700'
@@ -5646,7 +5670,7 @@ File: frontend/src/views/client/BookDetailView.vue
                   {{ labelOf(TRANG_THAI_LUU_THONG_LABELS, copy.TrangThaiLuuThong) }}
                 </span>
               </td>
-              <td class="py-2.5 text-slate-500">{{ copy.GhiChuVatLy || '-' }}</td>
+              <td class="px-3 py-2.5 text-slate-500">{{ copy.GhiChuVatLy || '-' }}</td>
             </tr>
           </tbody>
         </table>
@@ -5714,215 +5738,13 @@ onMounted(() => {
 </script>
 
 ================
-File: frontend/src/views/client/HomeView.vue
-================
-<template>
-  <div class="space-y-8">
-    <!-- Hero Carousel -->
-    <div v-if="carouselBooks.length > 0" class="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-indigo-50 via-white to-blue-50 p-6 shadow-sm sm:p-8">
-      <div class="flex flex-col items-center gap-6 md:flex-row">
-        <div class="h-64 w-44 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
-          <img
-            v-if="currentSlide.AnhBia"
-            :src="currentSlide.AnhBia"
-            :alt="currentSlide.TenSach"
-            class="h-full w-full object-cover"
-          />
-          <div v-else class="flex h-full w-full flex-col items-center justify-center bg-indigo-50 text-indigo-300">
-            <BookOpen class="h-12 w-12" />
-            <span class="mt-2 text-xs font-medium text-slate-400">{{ currentSlide.MaSach }}</span>
-          </div>
-        </div>
-
-        <div class="flex-1 text-center md:text-left">
-          <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-            Sách mới cập nhật
-          </span>
-          <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{{ currentSlide.TenSach }}</h1>
-          <p class="mt-1 text-sm text-slate-600">Tác giả: {{ currentSlide.NguonGocTacGia || 'Đang cập nhật' }}</p>
-          <p class="mt-2 text-sm text-slate-500 line-clamp-2">
-            {{ currentSlide.MoTa || 'Khám phá ngay đầu sách mới nhất vừa được bổ sung vào kho thư viện.' }}
-          </p>
-
-          <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
-            <router-link
-              :to="auth.isAuthenticated ? `/books/${currentSlide._id}` : '/login'"
-              class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Mượn ngay
-            </router-link>
-            <router-link
-              :to="`/books/${currentSlide._id}`"
-              class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Xem chi tiết
-            </router-link>
-          </div>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 text-slate-600 shadow hover:bg-white"
-        @click="prevSlide"
-      >
-        <ChevronLeft class="h-5 w-5" />
-      </button>
-      <button
-        type="button"
-        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 text-slate-600 shadow hover:bg-white"
-        @click="nextSlide"
-      >
-        <ChevronRight class="h-5 w-5" />
-      </button>
-
-      <div class="mt-4 flex justify-center gap-2">
-        <button
-          v-for="(_, idx) in carouselBooks"
-          :key="idx"
-          type="button"
-          class="h-2 rounded-full transition-all"
-          :class="idx === slideIndex ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300'"
-          @click="slideIndex = idx"
-        ></button>
-      </div>
-    </div>
-
-    <!-- Gợi ý cho bạn -->
-    <div class="flex items-center justify-between">
-      <h2 class="text-xl font-bold text-slate-800">Gợi ý cho bạn</h2>
-      <router-link
-        to="/books"
-        class="text-sm font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
-      >
-        Xem tất cả kho sách →
-      </router-link>
-    </div>
-
-    <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải dữ liệu...</div>
-
-    <div v-else-if="bookStore.books.length === 0" class="py-12 text-center text-slate-500">
-      Chưa có đầu sách nào trong kho.
-    </div>
-
-    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      <div
-        v-for="book in bookStore.books"
-        :key="book._id"
-        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white shadow-md transition hover:shadow-sm"
-      >
-        <div>
-          <div class="h-56 w-full overflow-hidden bg-slate-50 p-3 flex items-center justify-center">
-            <img
-              v-if="book.AnhBia"
-              :src="book.AnhBia"
-              :alt="book.TenSach"
-              class="h-full w-auto rounded object-contain shadow-sm"
-            />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
-              <BookOpen class="h-10 w-10" />
-              <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
-            </div>
-          </div>
-
-          <div class="p-4">
-            <div class="flex items-start justify-between gap-2">
-              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
-                {{ book.MaSach }}
-              </span>
-              <span
-                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
-                :class="
-                  book.SoQuyenKhaDung > 0
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : 'bg-rose-100 text-rose-700'
-                "
-              >
-                {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen}` : 'Hết sách' }}
-              </span>
-            </div>
-
-            <h3 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h3>
-            <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-            <p class="text-xs text-slate-400 mt-0.5">
-              NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
-            </p>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3">
-          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
-            {{ book.TheLoai || 'Tổng hợp' }}
-          </span>
-          <router-link
-            :to="`/books/${book._id}`"
-            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
-          >
-            Xem chi tiết
-          </router-link>
-        </div>
-      </div>
-    </div>
-
-    <!-- CTA Banner -->
-    <div class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-blue-50 p-6 sm:flex-row">
-      <div>
-        <h3 class="text-lg font-bold text-slate-800">Bạn chưa tìm thấy sách ưng ý?</h3>
-        <p class="text-sm text-slate-600">Khám phá toàn bộ thư viện ngay với bộ lọc theo nhà xuất bản và năm xuất bản.</p>
-      </div>
-      <router-link
-        to="/books"
-        class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 whitespace-nowrap"
-      >
-        Khám phá Kho sách →
-      </router-link>
-    </div>
-  </div>
-</template>
-
-<script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue';
-import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-vue-next';
-import { useBookStore } from '../../stores/bookStore';
-import { useAuthStore } from '../../stores/authStore';
-
-const bookStore = useBookStore();
-const auth = useAuthStore();
-
-const slideIndex = ref(0);
-let timer = null;
-
-const carouselBooks = computed(() => bookStore.books.slice(0, 5));
-const currentSlide = computed(() => carouselBooks.value[slideIndex.value] || {});
-
-const nextSlide = () => {
-  if (carouselBooks.value.length === 0) return;
-  slideIndex.value = (slideIndex.value + 1) % carouselBooks.value.length;
-};
-
-const prevSlide = () => {
-  if (carouselBooks.value.length === 0) return;
-  slideIndex.value = (slideIndex.value - 1 + carouselBooks.value.length) % carouselBooks.value.length;
-};
-
-onMounted(() => {
-  bookStore.fetchBooks({ page: 1, limit: 8 });
-  timer = setInterval(nextSlide, 5000);
-});
-
-onUnmounted(() => {
-  if (timer) clearInterval(timer);
-});
-</script>
-
-================
 File: frontend/src/views/client/MyBorrowsView.vue
 ================
 <template>
   <div class="space-y-6">
     <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
       <div>
-        <h1 class="text-2xl font-bold text-slate-800">Phiếu mượn của tôi</h1>
+        <h1 class="text-2xl font-bold text-slate-800">Lịch sử mượn</h1>
         <p class="text-sm text-slate-500">Theo dõi trạng thái mượn, gia hạn sách và công nợ phạt.</p>
       </div>
       <div class="flex flex-wrap items-center gap-3">
@@ -6189,7 +6011,7 @@ File: frontend/src/layouts/ClientLayout.vue
             to="/my-borrows"
             :class="route.path === '/my-borrows' ? 'text-indigo-600 font-bold' : 'text-slate-600 hover:text-indigo-600'"
           >
-            Phiếu mượn của tôi
+            Lịch sử mượn
           </router-link>
 
           <div v-if="auth.isAuthenticated" ref="dropdownRef" class="relative">
@@ -6300,6 +6122,309 @@ const handleLogout = () => {
   router.push('/login');
 };
 </script>
+
+================
+File: frontend/src/views/client/HomeView.vue
+================
+<template>
+  <div class="space-y-8">
+    <!-- Hero Carousel -->
+    <!-- Hero Carousel -->
+    <div
+      v-if="carouselBooks.length > 0"
+      class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+      @mouseenter="pauseCarousel"
+      @mouseleave="resumeCarousel"
+    >
+      <!-- Lớp nền mờ động lấy màu từ chính ảnh bìa sách hiện tại -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <Transition name="fade-bg">
+          <img
+            v-if="currentSlide.AnhBia"
+            :key="currentSlide._id"
+            :src="currentSlide.AnhBia"
+            alt=""
+            aria-hidden="true"
+            class="absolute inset-0 h-full w-full scale-150 object-cover opacity-25 blur-2xl saturate-150"
+          />
+          <div
+            v-else
+            :key="`fallback-${currentSlide._id}`"
+            class="absolute inset-0 bg-gradient-to-r from-indigo-100/60 via-white to-blue-100/60"
+          ></div>
+        </Transition>
+        <!-- Lớp phủ sáng giúp chữ bên trái luôn rõ nét, bên phải lộ sắc màu bìa sách -->
+        <div class="absolute inset-0 bg-gradient-to-r from-white/95 via-white/80 to-white/55"></div>
+      </div>
+
+      <!-- Nội dung chính (nổi lên trên nền mờ với z-10) -->
+      <Transition :name="slideDirection" mode="out-in">
+        <div :key="currentSlide._id" class="relative z-10 flex flex-col items-center gap-6 md:flex-row">
+          <div class="h-64 w-44 flex-shrink-0 overflow-hidden rounded-xl border border-white/80 bg-white shadow-lg transition-transform duration-500 hover:scale-105">
+            <img
+              v-if="currentSlide.AnhBia"
+              :src="currentSlide.AnhBia"
+              :alt="currentSlide.TenSach"
+              class="h-full w-full object-cover"
+            />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center bg-indigo-50 text-indigo-300">
+              <BookOpen class="h-12 w-12" />
+              <span class="mt-2 text-xs font-medium text-slate-400">{{ currentSlide.MaSach }}</span>
+            </div>
+          </div>
+
+          <div class="flex-1 text-center md:text-left">
+            <span class="inline-block rounded-full bg-indigo-100/90 px-3 py-1 text-xs font-semibold text-indigo-700 backdrop-blur-xs">
+              Sách mới cập nhật
+            </span>
+            <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{{ currentSlide.TenSach }}</h1>
+            <p class="mt-1 text-sm font-medium text-slate-700">Tác giả: {{ currentSlide.NguonGocTacGia || 'Đang cập nhật' }}</p>
+            <p class="mt-2 text-sm text-slate-600 line-clamp-2">
+              {{ currentSlide.MoTa || 'Khám phá ngay đầu sách mới nhất vừa được bổ sung vào kho thư viện.' }}
+            </p>
+
+            <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
+              <router-link
+                :to="auth.isAuthenticated ? `/books/${currentSlide._id}` : '/login'"
+                class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow"
+              >
+                Mượn ngay
+              </router-link>
+              <router-link
+                :to="`/books/${currentSlide._id}`"
+                class="rounded-lg border border-slate-300/90 bg-white/90 px-5 py-2.5 text-sm font-medium text-slate-700 backdrop-blur-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+              >
+                Xem chi tiết
+              </router-link>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
+      <!-- Nút điều hướng -->
+      <button
+        type="button"
+        class="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-600 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-indigo-600 hover:text-white group-hover:opacity-100"
+        @click="prevSlide"
+      >
+        <ChevronLeft class="h-5 w-5" />
+      </button>
+      <button
+        type="button"
+        class="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-600 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-indigo-600 hover:text-white group-hover:opacity-100"
+        @click="nextSlide"
+      >
+        <ChevronRight class="h-5 w-5" />
+      </button>
+
+      <!-- Dots điều hướng -->
+      <div class="relative z-10 mt-4 flex justify-center gap-2">
+        <button
+          v-for="(_, idx) in carouselBooks"
+          :key="idx"
+          type="button"
+          class="h-2 rounded-full transition-all duration-300 hover:bg-indigo-400"
+          :class="idx === slideIndex ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300/90'"
+          @click="goToSlide(idx)"
+        ></button>
+      </div>
+    </div>
+
+    <!-- Gợi ý cho bạn -->
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold text-slate-800">Gợi ý cho bạn</h2>
+      <router-link
+        to="/books"
+        class="text-sm font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
+      >
+        Xem tất cả kho sách →
+      </router-link>
+    </div>
+
+    <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải dữ liệu...</div>
+
+    <div v-else-if="bookStore.books.length === 0" class="py-12 text-center text-slate-500">
+      Chưa có đầu sách nào trong kho.
+    </div>
+
+    <div v-else class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        v-for="book in bookStore.books"
+        :key="book._id"
+        class="group flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:shadow-xl"
+      >
+        <div>
+          <router-link
+            :to="`/books/${book._id}`"
+            class="flex h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-3 transition-colors duration-300 group-hover:bg-indigo-50/40"
+          >
+            <img
+              v-if="book.AnhBia"
+              :src="book.AnhBia"
+              :alt="book.TenSach"
+              class="h-full w-auto rounded object-contain shadow-sm transition-transform duration-300 ease-out group-hover:scale-105"
+            />
+            <div
+              v-else
+              class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300 transition-transform duration-300 group-hover:scale-105 group-hover:text-indigo-500"
+            >
+              <BookOpen class="h-10 w-10" />
+              <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
+            </div>
+          </router-link>
+
+          <div class="p-4">
+            <div class="flex items-start justify-between gap-2">
+              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-100">
+                {{ book.MaSach }}
+              </span>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                :class="
+                  book.SoQuyenKhaDung > 0
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : 'bg-rose-100 text-rose-700'
+                "
+              >
+                {{ book.SoQuyenKhaDung > 0 ? `Còn ${book.SoQuyenKhaDung}/${book.SoQuyen}` : 'Hết sách' }}
+              </span>
+            </div>
+
+            <router-link :to="`/books/${book._id}`">
+              <h3 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2 transition-colors duration-200 group-hover:text-indigo-600">
+                {{ book.TenSach }}
+              </h3>
+            </router-link>
+            <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
+            <p class="mt-0.5 text-xs text-slate-400">
+              NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 transition-colors group-hover:border-indigo-100">
+          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">
+            {{ book.TheLoai || 'Tổng hợp' }}
+          </span>
+          <router-link
+            :to="`/books/${book._id}`"
+            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow group-hover:bg-indigo-700"
+          >
+            Xem chi tiết
+          </router-link>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Banner -->
+    <div class="flex flex-col items-center justify-between gap-4 rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-blue-50 p-6 sm:flex-row">
+      <div>
+        <h3 class="text-lg font-bold text-slate-800">Bạn chưa tìm thấy sách ưng ý?</h3>
+        <p class="text-sm text-slate-600">Khám phá toàn bộ thư viện ngay với bộ lọc theo nhà xuất bản và năm xuất bản.</p>
+      </div>
+      <router-link
+        to="/books"
+        class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 whitespace-nowrap"
+      >
+        Khám phá Kho sách →
+      </router-link>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { BookOpen, ChevronLeft, ChevronRight } from 'lucide-vue-next';
+import { useBookStore } from '../../stores/bookStore';
+import { useAuthStore } from '../../stores/authStore';
+
+const bookStore = useBookStore();
+const auth = useAuthStore();
+
+const slideIndex = ref(0);
+const slideDirection = ref('slide-left');
+let timer = null;
+
+const carouselBooks = computed(() => bookStore.books.slice(0, 5));
+const currentSlide = computed(() => carouselBooks.value[slideIndex.value] || {});
+
+const nextSlide = () => {
+  if (carouselBooks.value.length === 0) return;
+  slideDirection.value = 'slide-left';
+  slideIndex.value = (slideIndex.value + 1) % carouselBooks.value.length;
+};
+
+const prevSlide = () => {
+  if (carouselBooks.value.length === 0) return;
+  slideDirection.value = 'slide-right';
+  slideIndex.value = (slideIndex.value - 1 + carouselBooks.value.length) % carouselBooks.value.length;
+};
+
+const goToSlide = (idx) => {
+  slideDirection.value = idx > slideIndex.value ? 'slide-left' : 'slide-right';
+  slideIndex.value = idx;
+};
+
+const pauseCarousel = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+};
+
+const resumeCarousel = () => {
+  pauseCarousel();
+  timer = setInterval(nextSlide, 5000);
+};
+
+onMounted(() => {
+  bookStore.fetchBooks({ page: 1, limit: 8 });
+  resumeCarousel();
+});
+
+onUnmounted(() => {
+  pauseCarousel();
+});
+</script>
+
+<style scoped>
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Trượt sang trái (Next) */
+.slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(40px);
+}
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+/* Trượt sang phải (Prev) */
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+/* Chuyển màu nền mờ êm ái khi đổi slide */
+.fade-bg-enter-active,
+.fade-bg-leave-active {
+  transition: opacity 0.6s ease;
+}
+.fade-bg-enter-from,
+.fade-bg-leave-to {
+  opacity: 0;
+}
+</style>
 
 
 

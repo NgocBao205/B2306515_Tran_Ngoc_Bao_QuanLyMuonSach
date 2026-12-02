@@ -4,19 +4,25 @@
   <div v-else-if="book" class="space-y-6">
     <button
       type="button"
-      class="inline-flex items-center text-sm text-indigo-600 hover:underline"
+      class="group inline-flex items-center gap-1 text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-800"
       @click="$router.back()"
     >
-      ← Quay lại trang trước
+      <span class="transition-transform duration-200 group-hover:-translate-x-1">←</span>
+      <span>Quay lại trang trước</span>
     </button>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-md">
       <div class="flex flex-col justify-between gap-6 md:flex-row md:items-start">
         <div class="flex flex-col gap-5 sm:flex-row">
-          <div class="w-40 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-slate-100 aspect-[2/3]">
-            <img v-if="book.AnhBia" :src="book.AnhBia" :alt="book.TenSach" class="h-full w-full object-cover" />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center text-indigo-300">
-              <BookOpen class="h-10 w-10" />
+          <div class="group w-40 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-gradient-to-br from-indigo-50 to-slate-100 aspect-[2/3] shadow-sm transition-all duration-300 hover:border-indigo-300 hover:shadow-md">
+            <img
+              v-if="book.AnhBia"
+              :src="book.AnhBia"
+              :alt="book.TenSach"
+              class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center text-indigo-300 transition-colors group-hover:text-indigo-500">
+              <BookOpen class="h-10 w-10 transition-transform duration-300 group-hover:scale-110" />
             </div>
           </div>
 
@@ -35,7 +41,7 @@
           </div>
         </div>
 
-        <div class="rounded-xl bg-slate-50 p-4 text-center md:min-w-[220px]">
+        <div class="rounded-xl border border-slate-200/80 bg-slate-50 p-4 text-center transition-all duration-300 hover:border-indigo-200 hover:bg-indigo-50/30 hover:shadow-sm md:min-w-[220px]">
           <p class="text-xs text-slate-500">Bản sao sẵn sàng</p>
           <p class="mt-1 text-3xl font-bold text-indigo-600">
             {{ book.SoQuyenKhaDung }} <span class="text-base font-normal text-slate-400">/ {{ book.SoQuyen }}</span>
@@ -44,7 +50,7 @@
           <button
             v-if="auth.isReader"
             :disabled="book.SoQuyenKhaDung <= 0 || borrowing || !!borrowBlockReason"
-            class="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="mt-4 w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none"
             @click="showBorrowModal = true"
           >
             {{ borrowing ? 'Đang gửi...' : book.SoQuyenKhaDung > 0 ? 'Đăng ký mượn sách' : 'Đã hết sách' }}
@@ -58,14 +64,14 @@
           <router-link
             v-if="borrowSuccess"
             to="/my-borrows"
-            class="mt-2 block w-full rounded-lg border border-indigo-600 px-4 py-2 text-xs font-semibold text-indigo-600 hover:bg-indigo-50"
+            class="mt-2 block w-full rounded-lg border border-indigo-600 px-4 py-2 text-xs font-semibold text-indigo-600 transition-colors hover:bg-indigo-50"
           >
             Xem phiếu mượn của tôi →
           </router-link>
           <router-link
             v-else-if="!auth.isAuthenticated"
             to="/login"
-            class="mt-4 block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+            class="mt-4 block w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-md"
           >
             Đăng nhập để mượn
           </router-link>
@@ -88,19 +94,27 @@
         <table class="w-full text-left text-sm">
           <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
             <tr>
-              <th class="py-2 pr-4">Mã bản sao</th>
-              <th class="py-2 pr-4">Tình trạng vật lý</th>
-              <th class="py-2 pr-4">Trạng thái lưu thông</th>
-              <th class="py-2">Ghi chú</th>
+              <th class="px-3 py-2.5">Mã bản sao</th>
+              <th class="px-3 py-2.5">Tình trạng vật lý</th>
+              <th class="px-3 py-2.5">Trạng thái lưu thông</th>
+              <th class="px-3 py-2.5">Ghi chú</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr v-for="copy in book.BanSao" :key="copy.MaBanSao">
-              <td class="py-2.5 pr-4 font-medium text-slate-800">{{ copy.MaBanSao }}</td>
-              <td class="py-2.5 pr-4">{{ labelOf(TINH_TRANG_VAT_LY_LABELS, copy.TinhTrangVatLy) }}</td>
-              <td class="py-2.5 pr-4">
+            <tr
+              v-for="copy in book.BanSao"
+              :key="copy.MaBanSao"
+              class="group transition-colors duration-150 hover:bg-indigo-50/50"
+            >
+              <td class="px-3 py-2.5 font-mono font-medium text-slate-800 transition-colors group-hover:text-indigo-600">
+                {{ copy.MaBanSao }}
+              </td>
+              <td class="px-3 py-2.5 text-slate-700">
+                {{ labelOf(TINH_TRANG_VAT_LY_LABELS, copy.TinhTrangVatLy) }}
+              </td>
+              <td class="px-3 py-2.5">
                 <span
-                  class="rounded-full px-2.5 py-0.5 text-xs font-medium"
+                  class="inline-block rounded-full px-2.5 py-0.5 text-xs font-medium transition-transform duration-150 group-hover:scale-105"
                   :class="
                     copy.TrangThaiLuuThong === 'SanSang'
                       ? 'bg-emerald-100 text-emerald-700'
@@ -110,7 +124,7 @@
                   {{ labelOf(TRANG_THAI_LUU_THONG_LABELS, copy.TrangThaiLuuThong) }}
                 </span>
               </td>
-              <td class="py-2.5 text-slate-500">{{ copy.GhiChuVatLy || '-' }}</td>
+              <td class="px-3 py-2.5 text-slate-500">{{ copy.GhiChuVatLy || '-' }}</td>
             </tr>
           </tbody>
         </table>
