@@ -1,20 +1,30 @@
 <template>
   <div ref="listTopRef" class="space-y-6">
-    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-md">
       <h1 class="text-2xl font-bold text-slate-800">Kho sách Thư viện</h1>
-      <p class="mt-1 text-sm text-slate-500">Tra cứu theo tên sách, tác giả, nhà xuất bản và năm xuất bản.</p>
+      <p class="mt-1 text-sm text-slate-500">Tra cứu theo tên sách, thể loại, nhà xuất bản và năm xuất bản.</p>
 
       <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         <input
           v-model="search"
           type="text"
           placeholder="Tìm theo tên sách, mã sách hoặc tác giả..."
-          class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          class="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all"
           @keyup.enter="applyFilters(1)"
         />
         <select
+          v-model="selectedTheLoai"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all"
+          @change="applyFilters(1)"
+        >
+          <option value="">Tất cả Thể loại</option>
+          <option v-for="cat in bookStore.categories" :key="cat._id" :value="cat._id">
+            {{ cat.TenTheLoai }}
+          </option>
+        </select>
+        <select
           v-model="selectedNXB"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all"
           @change="applyFilters(1)"
         >
           <option value="">Tất cả Nhà xuất bản</option>
@@ -26,18 +36,18 @@
           v-model="namXuatBan"
           type="number"
           placeholder="Năm XB"
-          class="w-full sm:w-28 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:outline-none"
+          class="w-full sm:w-28 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none transition-all"
           @keyup.enter="applyFilters(1)"
         />
         <button
-          class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
+          class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 active:scale-95 transition"
           @click="applyFilters(1)"
         >
           Tìm kiếm
         </button>
         <button
           v-if="hasActiveFilter"
-          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+          class="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50 active:scale-95 transition"
           @click="resetFilters"
         >
           Đặt lại
@@ -78,7 +88,7 @@
 
     <div v-if="bookStore.loading" class="py-12 text-center text-slate-500">Đang tải dữ liệu...</div>
 
-    <div v-else-if="bookStore.books.length === 0" class="rounded-xl bg-white py-12 text-center text-slate-500">
+    <div v-else-if="bookStore.books.length === 0" class="rounded-2xl bg-white py-12 text-center text-slate-500">
       Không tìm thấy đầu sách phù hợp.
     </div>
 
@@ -86,31 +96,35 @@
       <div
         v-for="book in bookStore.books"
         :key="book._id"
-        class="group flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-300 hover:shadow-xl"
+        class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-300"
       >
         <div>
-          <router-link
-            :to="`/books/${book._id}`"
-            class="flex h-56 w-full items-center justify-center overflow-hidden bg-slate-50 p-3 transition-colors duration-300 group-hover:bg-indigo-50/40"
-          >
+          <div class="relative h-48 w-full overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100">
             <img
               v-if="book.AnhBia"
               :src="book.AnhBia"
               :alt="book.TenSach"
-              class="h-full w-auto rounded object-contain shadow-sm transition-transform duration-300 ease-out group-hover:scale-105"
+              class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div
-              v-else
-              class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300 transition-transform duration-300 group-hover:scale-105 group-hover:text-indigo-500"
-            >
+            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
               <BookOpen class="h-10 w-10" />
               <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
             </div>
-          </router-link>
+
+            <button
+              type="button"
+              class="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur hover:bg-white active:scale-95 transition"
+              :class="isLiked(book._id) ? 'text-rose-600' : 'text-slate-600'"
+              @click.prevent="handleToggleFavorite(book._id)"
+            >
+              <Heart class="h-3.5 w-3.5" :class="isLiked(book._id) ? 'fill-rose-500 text-rose-500' : ''" />
+              <span>{{ book.luotThich || 0 }}</span>
+            </button>
+          </div>
 
           <div class="p-4">
             <div class="flex items-start justify-between gap-2">
-              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 transition-colors group-hover:bg-indigo-100">
+              <span class="rounded bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-700">
                 {{ book.MaSach }}
               </span>
               <span
@@ -125,25 +139,29 @@
               </span>
             </div>
 
-            <router-link :to="`/books/${book._id}`">
-              <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2 transition-colors duration-200 group-hover:text-indigo-600">
-                {{ book.TenSach }}
-              </h2>
-            </router-link>
+            <h2 class="mt-2.5 text-base font-bold text-slate-800 line-clamp-2">{{ book.TenSach }}</h2>
             <p class="mt-1 text-xs text-slate-500">Tác giả: {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
-            <p class="mt-0.5 text-xs text-slate-400">
+            <p class="text-xs text-slate-400 mt-0.5">
               NXB: {{ book.MaNXB?.TenNXB || '-' }} • {{ book.NamXuatBan || '-' }}
             </p>
           </div>
         </div>
 
-        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3 transition-colors group-hover:border-indigo-100">
-          <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 transition-colors duration-200 group-hover:bg-indigo-50 group-hover:text-indigo-700">
-            {{ book.TheLoai || 'Tổng hợp' }}
+        <div class="flex items-center justify-between border-t border-slate-100 px-4 py-3">
+          <button
+            v-if="book.TheLoai?._id"
+            type="button"
+            class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 transition"
+            @click="filterByCategory(book.TheLoai._id)"
+          >
+            {{ book.TheLoai.TenTheLoai }}
+          </button>
+          <span v-else class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+            Chưa phân loại
           </span>
           <router-link
             :to="`/books/${book._id}`"
-            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white shadow-sm transition-all duration-200 hover:bg-indigo-700 hover:shadow group-hover:bg-indigo-700"
+            class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 active:scale-95 transition"
           >
             Xem chi tiết
           </router-link>
@@ -189,27 +207,46 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { BookOpen } from 'lucide-vue-next';
+import { BookOpen, Heart } from 'lucide-vue-next';
 import { useBookStore } from '../../stores/bookStore';
+import { useAuthStore } from '../../stores/authStore';
+import { showToast } from '../../utils/toast';
 
 const route = useRoute();
 const router = useRouter();
 const bookStore = useBookStore();
+const auth = useAuthStore();
 
 const listTopRef = ref(null);
 const search = ref(route.query.search || '');
+const selectedTheLoai = ref(route.query.theLoai || '');
 const selectedNXB = ref(route.query.maNXB || '');
 const namXuatBan = ref(route.query.namXuatBan || '');
 const chiConSach = ref(route.query.chiConSach === 'true');
 const sortBy = ref(route.query.sort || 'newest');
 
 const hasActiveFilter = computed(
-  () => !!(search.value || selectedNXB.value || namXuatBan.value || chiConSach.value)
+  () => !!(search.value || selectedTheLoai.value || selectedNXB.value || namXuatBan.value || chiConSach.value)
 );
+
+const isLiked = (id) => auth.favoriteIds.includes(id);
+
+const handleToggleFavorite = async (sachId) => {
+  if (!auth.isReader) {
+    showToast('Vui lòng đăng nhập tài khoản Độc giả để yêu thích sách.', 'error');
+    return;
+  }
+  try {
+    await auth.toggleFavorite(sachId);
+  } catch (err) {
+    showToast(err.message || 'Không thể cập nhật yêu thích.', 'error');
+  }
+};
 
 const loadBooks = (page = 1) => {
   bookStore.fetchBooks({
     search: search.value || undefined,
+    theLoai: selectedTheLoai.value || undefined,
     maNXB: selectedNXB.value || undefined,
     namXuatBan: namXuatBan.value || undefined,
     chiConSach: chiConSach.value ? 'true' : undefined,
@@ -224,6 +261,7 @@ const applyFilters = (page = 1) => {
     path: '/books',
     query: {
       search: search.value || undefined,
+      theLoai: selectedTheLoai.value || undefined,
       maNXB: selectedNXB.value || undefined,
       namXuatBan: namXuatBan.value || undefined,
       chiConSach: chiConSach.value ? 'true' : undefined,
@@ -233,8 +271,14 @@ const applyFilters = (page = 1) => {
   loadBooks(page);
 };
 
+const filterByCategory = (id) => {
+  selectedTheLoai.value = id;
+  applyFilters(1);
+};
+
 const resetFilters = () => {
   search.value = '';
+  selectedTheLoai.value = '';
   selectedNXB.value = '';
   namXuatBan.value = '';
   chiConSach.value = false;
@@ -248,15 +292,17 @@ const changePage = (p) => {
 };
 
 watch(
-  () => route.query.search,
-  (val) => {
-    search.value = val || '';
+  () => [route.query.search, route.query.theLoai],
+  ([newSearch, newCat]) => {
+    search.value = newSearch || '';
+    selectedTheLoai.value = newCat || '';
     loadBooks(1);
   }
 );
 
 onMounted(() => {
   bookStore.fetchPublishers();
+  bookStore.fetchCategories();
   loadBooks(1);
 });
 </script>

@@ -5,7 +5,7 @@ const { generateCode } = require('../utils/generateCode');
 // GET /api/sach
 exports.getAllSach = async (req, res) => {
   try {
-    const { search, maNXB, namXuatBan, chiConSach, sort = 'newest', page = 1, limit = 12 } = req.query;
+    const { search, maNXB, theLoai, namXuatBan, chiConSach, sort = 'newest', page = 1, limit = 12 } = req.query;
     const filter = {};
 
     if (search) {
@@ -16,6 +16,7 @@ exports.getAllSach = async (req, res) => {
       ];
     }
     if (maNXB) filter.MaNXB = maNXB;
+    if (theLoai) filter.TheLoai = theLoai;
     if (namXuatBan) filter.NamXuatBan = Number(namXuatBan);
     if (chiConSach === 'true') filter.SoQuyenKhaDung = { $gt: 0 };
 
@@ -30,6 +31,7 @@ exports.getAllSach = async (req, res) => {
     const [items, total] = await Promise.all([
       Sach.find(filter)
         .populate('MaNXB', 'MaNXB TenNXB')
+        .populate('TheLoai', 'MaTheLoai TenTheLoai')
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum),
@@ -53,7 +55,9 @@ exports.getAllSach = async (req, res) => {
 // GET /api/sach/:id
 exports.getSachById = async (req, res) => {
   try {
-    const sach = await Sach.findById(req.params.id).populate('MaNXB', 'MaNXB TenNXB DiaChi');
+    const sach = await Sach.findById(req.params.id)
+      .populate('MaNXB', 'MaNXB TenNXB DiaChi')
+      .populate('TheLoai', 'MaTheLoai TenTheLoai');
     if (!sach) {
       return res.status(404).json({ message: 'Không tìm thấy đầu sách.' });
     }
@@ -67,8 +71,8 @@ exports.getSachById = async (req, res) => {
 exports.createSach = async (req, res) => {
   try {
     const { MaSach, TenSach, DonGia, SoQuyen = 1, NamXuatBan, MaNXB, NguonGocTacGia, TheLoai, AnhBia, MoTa } = req.body;
-    if (!TenSach || DonGia === undefined || !MaNXB) {
-      return res.status(400).json({ message: 'Vui lòng nhập đầy đủ Tên sách, Đơn giá và Nhà xuất bản.' });
+    if (!TenSach || DonGia === undefined || !MaNXB || !TheLoai) {
+      return res.status(400).json({ message: 'Vui lòng nhập đầy đủ Tên sách, Đơn giá, Thể loại và Nhà xuất bản.' });
     }
 
     const code = MaSach || (await generateCode(Sach, 'MaSach', 'S'));
@@ -97,7 +101,7 @@ exports.createSach = async (req, res) => {
       NamXuatBan: NamXuatBan ? Number(NamXuatBan) : undefined,
       MaNXB,
       NguonGocTacGia: NguonGocTacGia || '',
-      TheLoai: TheLoai || 'Tổng hợp',
+      TheLoai,
       AnhBia: AnhBia || '',
       MoTa: MoTa || '',
       BanSao: banSaoList

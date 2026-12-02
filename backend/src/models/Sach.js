@@ -24,7 +24,8 @@ const sachSchema = new mongoose.Schema({
   NamXuatBan: { type: Number },
   MaNXB: { type: mongoose.Schema.Types.ObjectId, ref: 'NhaXuatBan', required: true },
   NguonGocTacGia: { type: String, default: '', trim: true },
-  TheLoai: { type: String, default: 'Tổng hợp', trim: true },
+  TheLoai: { type: mongoose.Schema.Types.ObjectId, ref: 'TheLoai', required: true },
+  luotThich: { type: Number, default: 0, min: 0 },
   AnhBia: { type: String, default: '', trim: true },
   MoTa: { type: String, default: '', trim: true },
   BanSao: [banSaoSchema]

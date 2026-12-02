@@ -3,6 +3,7 @@ const connectDB = require('./config/db');
 const NhanVien = require('./models/NhanVien');
 const DocGia = require('./models/DocGia');
 const NhaXuatBan = require('./models/NhaXuatBan');
+const TheLoai = require('./models/TheLoai');
 const Sach = require('./models/Sach');
 const TheoDoiMuonSach = require('./models/TheoDoiMuonSach');
 
@@ -14,6 +15,7 @@ const seedData = async () => {
       NhanVien.deleteMany({}),
       DocGia.deleteMany({}),
       NhaXuatBan.deleteMany({}),
+      TheLoai.deleteMany({}),
       Sach.deleteMany({}),
       TheoDoiMuonSach.deleteMany({})
     ]);
@@ -304,7 +306,34 @@ const seedData = async () => {
       }
 
       // Dùng Sach.create để kích hoạt pre('save') tự tính SoQuyen và SoQuyenKhaDung
-      books.push(await Sach.create({ ...tpl, BanSao: banSao }));
+      const catList = await TheLoai.find().sort({ MaTheLoai: 1 });
+      let tlList = catList;
+      if (tlList.length === 0) {
+        tlList = await TheLoai.create([
+          { MaTheLoai: 'TL001', TenTheLoai: 'Công nghệ thông tin', MoTa: 'Sách lập trình, hệ thống và cơ sở dữ liệu' },
+          { MaTheLoai: 'TL002', TenTheLoai: 'Văn học', MoTa: 'Tiểu thuyết, truyện ngắn, văn học trong và ngoài nước' },
+          { MaTheLoai: 'TL003', TenTheLoai: 'Kỹ năng sống', MoTa: 'Phát triển bản thân, giao tiếp và tư duy' },
+          { MaTheLoai: 'TL004', TenTheLoai: 'Khoa học & Tư duy', MoTa: 'Khoa học, tâm lý học và nghiên cứu' },
+          { MaTheLoai: 'TL005', TenTheLoai: 'Thiếu nhi', MoTa: 'Sách dành cho thiếu nhi và học sinh' }
+        ]);
+      }
+      const catMap = {
+        S001: tlList[0]._id, S002: tlList[0]._id, S003: tlList[0]._id, S004: tlList[0]._id,
+        S005: tlList[1]._id, S006: tlList[2]._id, S007: tlList[2]._id, S008: tlList[0]._id,
+        S009: tlList[0]._id, S010: tlList[4]._id, S011: tlList[1]._id, S012: tlList[3]._id
+      };
+      books.push(await Sach.create({ ...tpl, TheLoai: catMap[tpl.MaSach] || tlList[0]._id, BanSao: banSao }));
+    }
+
+    // Đồng bộ sách yêu thích mẫu cho độc giả
+    if (books.length >= 6) {
+      await DocGia.findByIdAndUpdate(dg1._id, { sachYeuThich: [books[0]._id, books[2]._id] });
+      await DocGia.findByIdAndUpdate(dg3._id, { sachYeuThich: [books[0]._id, books[4]._id] });
+      await DocGia.findByIdAndUpdate(dg4._id, { sachYeuThich: [books[5]._id] });
+      await Sach.findByIdAndUpdate(books[0]._id, { luotThich: 2 });
+      await Sach.findByIdAndUpdate(books[2]._id, { luotThich: 1 });
+      await Sach.findByIdAndUpdate(books[4]._id, { luotThich: 1 });
+      await Sach.findByIdAndUpdate(books[5]._id, { luotThich: 1 });
     }
 
     // 5. Khởi tạo Theo dõi mượn sách (Đủ 10 trạng thái, 5 loại sự cố, lịch sử gia hạn)

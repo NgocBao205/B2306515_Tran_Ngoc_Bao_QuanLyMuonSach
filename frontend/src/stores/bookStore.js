@@ -7,6 +7,7 @@ export const useBookStore = defineStore('book', {
     pagination: { total: 0, page: 1, limit: 12, totalPages: 1 },
     currentBook: null,
     publishers: [],
+    categories: [],
     loading: false
   }),
   actions: {
@@ -32,6 +33,10 @@ export const useBookStore = defineStore('book', {
     async fetchPublishers() {
       this.publishers = await axiosClient.get('/nhaxuatban');
       return this.publishers;
+    },
+    async fetchCategories() {
+      this.categories = await axiosClient.get('/theloai');
+      return this.categories;
     },
     async createBook(payload) {
       return await axiosClient.post('/sach', payload);

@@ -32,6 +32,7 @@
             </span>
             <h1 class="mt-2 text-2xl font-bold text-slate-900">{{ book.TenSach }}</h1>
             <div class="mt-3 space-y-1 text-sm text-slate-600">
+              <p><strong>Thể loại:</strong> {{ book.TheLoai?.TenTheLoai || 'Chưa phân loại' }}</p>
               <p><strong>Tác giả / Nguồn gốc:</strong> {{ book.NguonGocTacGia || 'Đang cập nhật' }}</p>
               <p><strong>Nhà xuất bản:</strong> {{ book.MaNXB?.TenNXB }} ({{ book.MaNXB?.DiaChi }})</p>
               <p><strong>Năm xuất bản:</strong> {{ book.NamXuatBan || '-' }}</p>
@@ -54,6 +55,15 @@
             @click="showBorrowModal = true"
           >
             {{ borrowing ? 'Đang gửi...' : book.SoQuyenKhaDung > 0 ? 'Đăng ký mượn sách' : 'Đã hết sách' }}
+          </button>
+          <button
+            type="button"
+            class="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border px-4 py-2 text-xs font-semibold active:scale-95 transition"
+            :class="isLiked ? 'border-rose-300 bg-rose-50 text-rose-600' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'"
+            @click="handleToggleFavorite"
+          >
+            <Heart class="h-4 w-4" :class="isLiked ? 'fill-rose-500 text-rose-500' : ''" />
+            <span>{{ isLiked ? 'Đã thích' : 'Yêu thích' }} ({{ book.luotThich || 0 }})</span>
           </button>
           <div
             v-if="auth.isReader && borrowBlockReason"
@@ -136,7 +146,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import { useRoute } from 'vue-router';
-import { BookOpen } from 'lucide-vue-next';
+import { BookOpen, Heart } from 'lucide-vue-next';
 import { useBookStore } from '../../stores/bookStore';
 import { useBorrowStore } from '../../stores/borrowStore';
 import { useAuthStore } from '../../stores/authStore';
@@ -158,6 +168,19 @@ const showBorrowModal = ref(false);
 const borrowSuccess = ref(false);
 
 const book = computed(() => bookStore.currentBook);
+const isLiked = computed(() => (book.value ? auth.favoriteIds.includes(book.value._id) : false));
+
+const handleToggleFavorite = async () => {
+  if (!auth.isReader) {
+    showToast('Vui lòng đăng nhập tài khoản Độc giả để yêu thích sách.', 'error');
+    return;
+  }
+  try {
+    await auth.toggleFavorite(book.value._id);
+  } catch (err) {
+    showToast(err.message || 'Không thể cập nhật yêu thích.', 'error');
+  }
+};
 
 const borrowBlockReason = computed(() => {
   const u = auth.user;

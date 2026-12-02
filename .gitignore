@@ -1,3 +1,5 @@
 **/node_modules/
 **/.env
 source.txt
+**/venv
+**/__pycache__

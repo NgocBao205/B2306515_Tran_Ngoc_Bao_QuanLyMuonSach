@@ -91,12 +91,34 @@
           <button
             type="submit"
             :disabled="saving"
-            class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+            class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50 active:scale-95 transition"
           >
             {{ saving ? 'Đang lưu...' : 'Lưu thay đổi' }}
           </button>
         </div>
       </form>
+    </div>
+
+    <!-- Sách yêu thích của tôi -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-bold text-slate-800">Sách yêu thích của tôi ({{ favoriteBooks.length }})</h2>
+      <div v-if="favoriteBooks.length === 0" class="mt-3 text-sm text-slate-500">
+        Bạn chưa thả tim quyển sách nào.
+      </div>
+      <div v-else class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <router-link
+          v-for="b in favoriteBooks"
+          :key="b._id"
+          :to="`/books/${b._id}`"
+          class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 hover:border-indigo-300 hover:bg-indigo-50/30 transition"
+        >
+          <img v-if="b.AnhBia" :src="b.AnhBia" :alt="b.TenSach" class="h-14 w-10 rounded object-cover flex-shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-bold text-slate-800">{{ b.TenSach }}</p>
+            <p class="text-xs text-slate-500">{{ b.TheLoai?.TenTheLoai || 'Chưa phân loại' }}</p>
+          </div>
+        </router-link>
+      </div>
     </div>
   </div>
 </template>
@@ -110,6 +132,7 @@ import { showToast } from '../../utils/toast';
 
 const auth = useAuthStore();
 const saving = ref(false);
+const favoriteBooks = ref([]);
 
 const form = reactive({
   HoLot: '',
@@ -152,5 +175,10 @@ const handleUpdate = async () => {
 onMounted(async () => {
   await auth.fetchMe();
   syncForm();
+  try {
+    favoriteBooks.value = await axiosClient.get('/docgia/yeu-thich');
+  } catch {
+    favoriteBooks.value = [];
+  }
 });
 </script>

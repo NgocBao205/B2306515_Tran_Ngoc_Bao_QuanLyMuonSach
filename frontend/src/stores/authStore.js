@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import axiosClient from '../api/axiosClient';
+import { useBookStore } from './bookStore';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -11,7 +12,8 @@ export const useAuthStore = defineStore('auth', {
     isAuthenticated: (state) => !!state.token,
     isStaff: (state) => state.userType === 'NhanVien',
     isAdmin: (state) => state.userType === 'NhanVien' && state.user?.ChucVu === 'QuanLy',
-    isReader: (state) => state.userType === 'DocGia'
+    isReader: (state) => state.userType === 'DocGia',
+    favoriteIds: (state) => (state.user?.sachYeuThich || []).map((id) => (typeof id === 'object' ? id._id : id))
   },
   actions: {
     setSession(token, user, userType) {
@@ -53,6 +55,27 @@ export const useAuthStore = defineStore('auth', {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('userType');
+    },
+    async toggleFavorite(sachId) {
+      const res = await axiosClient.post(`/docgia/yeu-thich/${sachId}`);
+      if (this.user) {
+        const list = [...(this.user.sachYeuThich || [])].map((id) => (typeof id === 'object' ? id._id : id));
+        if (res.liked) {
+          if (!list.includes(sachId)) list.push(sachId);
+        } else {
+          const idx = list.indexOf(sachId);
+          if (idx !== -1) list.splice(idx, 1);
+        }
+        this.user.sachYeuThich = list;
+        localStorage.setItem('user', JSON.stringify(this.user));
+      }
+      const bookStore = useBookStore();
+      const target = bookStore.books.find((b) => b._id === sachId);
+      if (target) target.luotThich = res.luotThich;
+      if (bookStore.currentBook && bookStore.currentBook._id === sachId) {
+        bookStore.currentBook.luotThich = res.luotThich;
+      }
+      return res;
     }
   }
 });

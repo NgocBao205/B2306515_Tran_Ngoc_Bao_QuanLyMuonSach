@@ -16,7 +16,8 @@ const docGiaSchema = new mongoose.Schema({
     default: 'HoatDong'
   },
   SoSachDangMuon: { type: Number, default: 0, min: 0 },
-  TongNoPhat: { type: Number, default: 0, min: 0 }
+  TongNoPhat: { type: Number, default: 0, min: 0 },
+  sachYeuThich: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Sach' }]
 }, { timestamps: true });
 
 // Tự động mã hóa mật khẩu trước khi lưu

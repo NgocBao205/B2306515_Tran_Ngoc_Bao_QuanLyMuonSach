@@ -18,6 +18,13 @@
           >
             Nhà xuất bản
           </button>
+          <button
+            class="rounded-md px-3 py-1.5"
+            :class="activeTab === 'categories' ? 'bg-indigo-600 text-white' : 'text-slate-600'"
+            @click="activeTab = 'categories'"
+          >
+            Thể loại
+          </button>
         </div>
 
         <div v-if="activeTab === 'books'" class="flex items-center gap-1.5">
@@ -45,11 +52,18 @@
         {{ showBookForm ? 'Đóng form' : '+ Thêm đầu sách' }}
       </button>
       <button
-        v-else
+        v-else-if="activeTab === 'publishers'"
         class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
         @click="openCreateNXB"
       >
         {{ showNXBForm ? 'Đóng form' : '+ Thêm NXB' }}
+      </button>
+      <button
+        v-else
+        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        @click="openCreateCat"
+      >
+        {{ showCatForm ? 'Đóng form' : '+ Thêm Thể loại' }}
       </button>
     </div>
 
@@ -88,8 +102,11 @@
           <input v-model.number="bookForm.NamXuatBan" type="number" placeholder="VD: 2024" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 mb-1">Thể loại</label>
-          <input v-model="bookForm.TheLoai" type="text" placeholder="VD: Công nghệ thông tin" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <label class="block text-xs font-medium text-slate-700 mb-1">Thể loại *</label>
+          <select v-model="bookForm.TheLoai" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="">Chọn Thể loại *</option>
+            <option v-for="c in bookStore.categories" :key="c._id" :value="c._id">{{ c.TenTheLoai }}</option>
+          </select>
         </div>
         <div class="sm:col-span-3">
           <label class="block text-xs font-medium text-slate-700 mb-1">URL ảnh bìa (tùy chọn)</label>
@@ -113,6 +130,7 @@
             <tr>
               <th class="px-4 py-3">Mã sách</th>
               <th class="px-4 py-3">Tên sách</th>
+              <th class="px-4 py-3">Thể loại</th>
               <th class="px-4 py-3">NXB</th>
               <th class="px-4 py-3">Đơn giá</th>
               <th class="px-4 py-3">Kho</th>
@@ -121,14 +139,15 @@
           </thead>
           <tbody class="divide-y divide-slate-100">
             <tr v-if="bookStore.loading">
-              <td colspan="6" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
+              <td colspan="7" class="py-8 text-center text-slate-500">Đang tải dữ liệu...</td>
             </tr>
             <tr v-else-if="bookStore.books.length === 0">
-              <td colspan="6" class="py-8 text-center text-slate-500">Không có đầu sách nào phù hợp.</td>
+              <td colspan="7" class="py-8 text-center text-slate-500">Không có đầu sách nào phù hợp.</td>
             </tr>
             <tr v-else v-for="b in bookStore.books" :key="b._id">
               <td class="px-4 py-3 font-mono text-xs">{{ b.MaSach }}</td>
               <td class="px-4 py-3 font-medium text-slate-800">{{ b.TenSach }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ b.TheLoai?.TenTheLoai || '-' }}</td>
               <td class="px-4 py-3 text-slate-600">{{ b.MaNXB?.TenNXB }}</td>
               <td class="px-4 py-3">{{ formatCurrency(b.DonGia) }}</td>
               <td class="px-4 py-3">{{ b.SoQuyenKhaDung }} / {{ b.SoQuyen }}</td>
@@ -159,7 +178,7 @@
     </template>
 
     <!-- TAB NHÀ XUẤT BẢN -->
-    <template v-else>
+    <template v-else-if="activeTab === 'publishers'">
       <form
         v-if="showNXBForm"
         class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2"
@@ -209,6 +228,67 @@
                 <button
                   class="rounded bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
                   @click="confirmDelete('nxb', nxb._id, nxb.TenNXB)"
+                >
+                  Xóa
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </template>
+
+    <!-- TAB THỂ LOẠI -->
+    <template v-else>
+      <form
+        v-if="showCatForm"
+        class="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2"
+        @submit.prevent="handleSaveCat"
+      >
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Tên thể loại *</label>
+          <input v-model="catForm.TenTheLoai" type="text" placeholder="Nhập tên thể loại" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Mô tả</label>
+          <input v-model="catForm.MoTa" type="text" placeholder="Mô tả ngắn" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2">
+          <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm" @click="showCatForm = false">Hủy</button>
+          <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+            {{ editingCatId ? 'Cập nhật Thể loại' : 'Lưu Thể loại' }}
+          </button>
+        </div>
+      </form>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+        <table class="w-full text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+            <tr>
+              <th class="px-4 py-3">Mã TL</th>
+              <th class="px-4 py-3">Tên thể loại</th>
+              <th class="px-4 py-3">Mô tả</th>
+              <th class="px-4 py-3 text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr v-if="bookStore.categories.length === 0">
+              <td colspan="4" class="py-8 text-center text-slate-500">Chưa có thể loại nào.</td>
+            </tr>
+            <tr v-else v-for="c in bookStore.categories" :key="c._id">
+              <td class="px-4 py-3 font-mono text-xs">{{ c.MaTheLoai }}</td>
+              <td class="px-4 py-3 font-medium">{{ c.TenTheLoai }}</td>
+              <td class="px-4 py-3 text-slate-600">{{ c.MoTa || '-' }}</td>
+              <td class="px-4 py-3 text-right space-x-2">
+                <button
+                  class="rounded bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                  @click="openEditCat(c)"
+                >
+                  Sửa
+                </button>
+                <button
+                  class="rounded bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                  @click="confirmDelete('cat', c._id, c.TenTheLoai)"
                 >
                   Xóa
                 </button>
@@ -332,6 +412,10 @@ const showNXBForm = ref(false);
 const editingNXBId = ref(null);
 const nxbForm = reactive({ TenNXB: '', DiaChi: '' });
 
+const showCatForm = ref(false);
+const editingCatId = ref(null);
+const catForm = reactive({ TenTheLoai: '', MoTa: '' });
+
 const selectedBookForCopies = ref(null);
 
 const deleteModal = reactive({
@@ -358,7 +442,7 @@ const openCreateBook = () => {
     return;
   }
   editingBookId.value = null;
-  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', TheLoai: 'Tổng hợp', NamXuatBan: 2024, AnhBia: '', MoTa: '' });
+  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', TheLoai: '', NamXuatBan: 2024, AnhBia: '', MoTa: '' });
   showBookForm.value = true;
 };
 
@@ -370,7 +454,7 @@ const openEditBook = (b) => {
     SoQuyen: b.SoQuyen,
     MaNXB: b.MaNXB?._id || b.MaNXB || '',
     NguonGocTacGia: b.NguonGocTacGia || '',
-    TheLoai: b.TheLoai || 'Tổng hợp',
+    TheLoai: b.TheLoai?._id || b.TheLoai || '',
     NamXuatBan: b.NamXuatBan || 2024,
     AnhBia: b.AnhBia || '',
     MoTa: b.MoTa || ''
@@ -450,12 +534,46 @@ const handleSaveNXB = async () => {
   }
 };
 
+const openCreateCat = () => {
+  if (showCatForm.value && !editingCatId.value) {
+    showCatForm.value = false;
+    return;
+  }
+  editingCatId.value = null;
+  Object.assign(catForm, { TenTheLoai: '', MoTa: '' });
+  showCatForm.value = true;
+};
+
+const openEditCat = (c) => {
+  editingCatId.value = c._id;
+  Object.assign(catForm, { TenTheLoai: c.TenTheLoai, MoTa: c.MoTa || '' });
+  showCatForm.value = true;
+};
+
+const handleSaveCat = async () => {
+  try {
+    const res = editingCatId.value
+      ? await axiosClient.put(`/theloai/${editingCatId.value}`, catForm)
+      : await axiosClient.post('/theloai', catForm);
+    showToast(res.message || 'Lưu thể loại thành công.');
+    showCatForm.value = false;
+    await bookStore.fetchCategories();
+  } catch (err) {
+    showToast(err.message || 'Lỗi lưu thể loại.', 'error');
+  }
+};
+
 const confirmDelete = (type, id, name) => {
+  const titleMap = {
+    book: 'Xác nhận xóa đầu sách',
+    nxb: 'Xác nhận xóa nhà xuất bản',
+    cat: 'Xác nhận xóa thể loại'
+  };
   Object.assign(deleteModal, {
     show: true,
     type,
     id,
-    title: type === 'book' ? 'Xác nhận xóa đầu sách' : 'Xác nhận xóa nhà xuất bản',
+    title: titleMap[type] || 'Xác nhận xóa',
     message: `Bạn có chắc muốn xóa "${name}" không?`
   });
 };
@@ -467,10 +585,14 @@ const executeDelete = async () => {
       const res = await bookStore.deleteBook(deleteModal.id);
       showToast(res.message || 'Xóa đầu sách thành công.');
       await fetchAdminBooks();
-    } else {
+    } else if (deleteModal.type === 'nxb') {
       const res = await axiosClient.delete(`/nhaxuatban/${deleteModal.id}`);
       showToast(res.message || 'Xóa nhà xuất bản thành công.');
       await bookStore.fetchPublishers();
+    } else {
+      const res = await axiosClient.delete(`/theloai/${deleteModal.id}`);
+      showToast(res.message || 'Xóa thể loại thành công.');
+      await bookStore.fetchCategories();
     }
   } catch (err) {
     showToast(err.message || 'Không thể xóa.', 'error');
@@ -479,6 +601,7 @@ const executeDelete = async () => {
 
 onMounted(() => {
   bookStore.fetchPublishers();
+  bookStore.fetchCategories();
   fetchAdminBooks();
 });
 </script>
