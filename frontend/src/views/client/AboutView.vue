@@ -8,7 +8,7 @@
       </p>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-2xl border border-slate-300 bg-white p-6 shadow-md">
       <h2 class="text-xl font-bold text-slate-800">Quy trình Mượn / Trả sách 4 bước</h2>
       <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div class="rounded-xl bg-slate-50 p-4">
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="rounded-2xl border border-slate-300 bg-white p-6 shadow-md">
       <h2 class="text-xl font-bold text-slate-800">Nội quy Thư viện</h2>
       <ul class="mt-4 space-y-2.5 text-sm text-slate-600 list-disc pl-5">
         <li>Mỗi độc giả được mượn hoặc đặt chỗ tối đa <strong>3 quyển sách</strong> cùng lúc.</li>

@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+  <div class="min-h-screen flex flex-col bg-slate-100 text-slate-800">
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
         <router-link to="/" class="flex items-center gap-2 text-xl font-bold text-indigo-600">
