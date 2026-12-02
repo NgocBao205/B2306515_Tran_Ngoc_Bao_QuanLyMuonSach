@@ -4,6 +4,7 @@ const muonSachController = require('../controllers/muonSachController');
 const { verifyToken, isStaff } = require('../middlewares/authMiddleware');
 
 router.post('/dang-ky', verifyToken, muonSachController.dangKyMuon);
+router.post('/muon-truc-tiep', verifyToken, isStaff, muonSachController.muonTrucTiep);
 router.get('/cua-toi', verifyToken, muonSachController.getPhieuCuaToi);
 router.get('/', verifyToken, isStaff, muonSachController.getAllPhieuMuon);
 

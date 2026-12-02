@@ -61,7 +61,7 @@ exports.getSachById = async (req, res) => {
 // POST /api/sach
 exports.createSach = async (req, res) => {
   try {
-    const { MaSach, TenSach, DonGia, SoQuyen = 1, NamXuatBan, MaNXB, NguonGocTacGia } = req.body;
+    const { MaSach, TenSach, DonGia, SoQuyen = 1, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa } = req.body;
     if (!TenSach || DonGia === undefined || !MaNXB) {
       return res.status(400).json({ message: 'Vui lòng nhập đầy đủ Tên sách, Đơn giá và Nhà xuất bản.' });
     }
@@ -92,6 +92,8 @@ exports.createSach = async (req, res) => {
       NamXuatBan: NamXuatBan ? Number(NamXuatBan) : undefined,
       MaNXB,
       NguonGocTacGia: NguonGocTacGia || '',
+      AnhBia: AnhBia || '',
+      MoTa: MoTa || '',
       BanSao: banSaoList
     });
 
@@ -104,10 +106,10 @@ exports.createSach = async (req, res) => {
 // PUT /api/sach/:id
 exports.updateSach = async (req, res) => {
   try {
-    const { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia } = req.body;
+    const { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa } = req.body;
     const sach = await Sach.findByIdAndUpdate(
       req.params.id,
-      { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia },
+      { TenSach, DonGia, NamXuatBan, MaNXB, NguonGocTacGia, AnhBia, MoTa },
       { new: true, runValidators: true }
     );
     if (!sach) {

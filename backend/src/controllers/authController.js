@@ -132,3 +132,39 @@ exports.getMe = async (req, res) => {
     res.status(500).json({ message: 'Lỗi lấy thông tin tài khoản.', error: error.message });
   }
 };
+
+// PUT /api/auth/profile
+exports.updateProfile = async (req, res) => {
+  try {
+    if (req.user.userType !== 'DocGia') {
+      return res.status(403).json({ message: 'Chỉ độc giả mới có thể cập nhật hồ sơ tại đây.' });
+    }
+    const { HoLot, Ten, NgaySinh, Phai, DiaChi, currentPassword, newPassword } = req.body;
+    const docGia = await DocGia.findById(req.user.id).select('+Password');
+    if (!docGia) return res.status(404).json({ message: 'Không tìm thấy độc giả.' });
+
+    if (HoLot) docGia.HoLot = HoLot;
+    if (Ten) docGia.Ten = Ten;
+    if (NgaySinh !== undefined) docGia.NgaySinh = NgaySinh || null;
+    if (Phai) docGia.Phai = Phai;
+    if (DiaChi !== undefined) docGia.DiaChi = DiaChi;
+
+    if (newPassword) {
+      if (!currentPassword) {
+        return res.status(400).json({ message: 'Vui lòng nhập mật khẩu hiện tại.' });
+      }
+      const isMatch = await bcrypt.compare(currentPassword, docGia.Password);
+      if (!isMatch) {
+        return res.status(400).json({ message: 'Mật khẩu hiện tại không đúng.' });
+      }
+      docGia.Password = newPassword;
+    }
+
+    await docGia.save();
+    const userObj = docGia.toObject();
+    delete userObj.Password;
+    res.json({ message: 'Cập nhật hồ sơ thành công.', user: userObj });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi cập nhật hồ sơ.', error: error.message });
+  }
+};

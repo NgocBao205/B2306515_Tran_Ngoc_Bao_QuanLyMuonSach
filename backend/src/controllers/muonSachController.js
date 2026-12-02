@@ -25,6 +25,9 @@ exports.dangKyMuon = async (req, res) => {
     if (docGia.TrangThaiTaiKhoan !== 'HoatDong') {
       return res.status(403).json({ message: 'Tài khoản của bạn hiện không ở trạng thái hoạt động.' });
     }
+    if (docGia.TongNoPhat > 0) {
+      return res.status(403).json({ message: 'Vui lòng thanh toán nợ phạt trước khi mượn sách mới.' });
+    }
     if (docGia.SoSachDangMuon >= 3) {
       return res.status(400).json({ message: 'Bạn đã đạt giới hạn tối đa 3 quyển sách đang mượn/đặt chỗ.' });
     }
@@ -446,5 +449,61 @@ exports.thanhToanPhat = async (req, res) => {
     res.json({ message: 'Xác nhận thanh toán phạt thành công.', data: phieu });
   } catch (error) {
     res.status(500).json({ message: 'Lỗi thanh toán phạt.', error: error.message });
+  }
+};
+
+// POST /api/muonsach/muon-truc-tiep
+exports.muonTrucTiep = async (req, res) => {
+  try {
+    const { maDocGia, maSach } = req.body;
+    if (!maDocGia || !maSach) {
+      return res.status(400).json({ message: 'Vui lòng chọn độc giả và đầu sách.' });
+    }
+
+    const [docGia, sach] = await Promise.all([
+      DocGia.findById(maDocGia),
+      Sach.findById(maSach)
+    ]);
+
+    if (!docGia) return res.status(404).json({ message: 'Không tìm thấy độc giả.' });
+    if (docGia.TrangThaiTaiKhoan !== 'HoatDong') {
+      return res.status(403).json({ message: 'Tài khoản độc giả không ở trạng thái hoạt động.' });
+    }
+    if (docGia.TongNoPhat > 0) {
+      return res.status(403).json({ message: 'Độc giả còn nợ phạt chưa thanh toán.' });
+    }
+    if (docGia.SoSachDangMuon >= 3) {
+      return res.status(400).json({ message: 'Độc giả đã đạt giới hạn tối đa 3 quyển.' });
+    }
+
+    if (!sach) return res.status(404).json({ message: 'Không tìm thấy đầu sách.' });
+    const banSao = sach.BanSao.find((bs) => bs.TrangThaiLuuThong === 'SanSang');
+    if (!banSao) {
+      return res.status(400).json({ message: 'Đầu sách hiện không còn bản sao sẵn sàng.' });
+    }
+
+    banSao.TrangThaiLuuThong = 'DangMuon';
+    await sach.save();
+
+    const ngayMuon = new Date();
+    const hanTra = new Date(ngayMuon.getTime() + 14 * 24 * 60 * 60 * 1000);
+
+    const phieu = await TheoDoiMuonSach.create({
+      MaDocGia: maDocGia,
+      MaSach: maSach,
+      MaBanSao: banSao.MaBanSao,
+      MSNV: req.user.id,
+      TrangThai: 'DangMuon',
+      NgayDangKy: ngayMuon,
+      NgayMuon: ngayMuon,
+      HanTra: hanTra
+    });
+
+    docGia.SoSachDangMuon += 1;
+    await docGia.save();
+
+    res.status(201).json({ message: 'Tạo phiếu mượn tại quầy thành công.', data: phieu });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi tạo phiếu mượn tại quầy.', error: error.message });
   }
 };

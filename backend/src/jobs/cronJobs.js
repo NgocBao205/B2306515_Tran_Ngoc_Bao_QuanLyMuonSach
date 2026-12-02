@@ -36,13 +36,14 @@ const khoiTaoCronJobs = () => {
         phieu.TrangThai = 'DaHuy';
         await phieu.save();
 
-        await Sach.updateOne(
-          { _id: phieu.MaSach, 'BanSao.MaBanSao': phieu.MaBanSao },
-          {
-            $set: { 'BanSao.$.TrangThaiLuuThong': 'SanSang' },
-            $inc: { SoQuyenKhaDung: 1 }
+        const sach = await Sach.findById(phieu.MaSach);
+        if (sach && phieu.MaBanSao) {
+          const banSao = sach.BanSao.find((bs) => bs.MaBanSao === phieu.MaBanSao);
+          if (banSao) {
+            banSao.TrangThaiLuuThong = 'SanSang';
+            await sach.save();
           }
-        );
+        }
 
         await DocGia.findOneAndUpdate(
           { _id: phieu.MaDocGia, SoSachDangMuon: { $gt: 0 } },
