@@ -1,0 +1,139 @@
+<template>
+  <div class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h1 class="text-2xl font-bold text-slate-800">Quản lý Nhân viên</h1>
+      <button
+        class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+        @click="openCreate"
+      >
+        {{ showForm ? 'Đóng' : '+ Thêm nhân viên' }}
+      </button>
+    </div>
+
+    <form
+      v-if="showForm"
+      class="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-3"
+      @submit.prevent="handleSubmit"
+    >
+      <input v-model="form.HoTenNV" type="text" placeholder="Họ tên *" required class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      <input v-model="form.SoDienThoai" type="text" placeholder="Số điện thoại *" required class="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+      <input
+        v-model="form.Password"
+        type="password"
+        :placeholder="editingId ? 'Mật khẩu mới (để trống nếu giữ nguyên)' : 'Mật khẩu *'"
+        :required="!editingId"
+        class="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+      />
+      <select v-model="form.ChucVu" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+        <option value="ThuThu">Thủ thư</option>
+        <option value="QuanLy">Quản lý</option>
+      </select>
+      <input v-model="form.DiaChi" type="text" placeholder="Địa chỉ" class="rounded-lg border border-slate-300 px-3 py-2 text-sm sm:col-span-2" />
+      <div class="sm:col-span-3 flex justify-end gap-2">
+        <button type="button" class="rounded-lg border border-slate-300 px-4 py-2 text-sm" @click="showForm = false">Hủy</button>
+        <button type="submit" class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
+          {{ editingId ? 'Cập nhật' : 'Lưu nhân viên' }}
+        </button>
+      </div>
+    </form>
+
+    <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+          <tr>
+            <th class="px-4 py-3">MSNV</th>
+            <th class="px-4 py-3">Họ tên</th>
+            <th class="px-4 py-3">Chức vụ</th>
+            <th class="px-4 py-3">Số điện thoại</th>
+            <th class="px-4 py-3 text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr v-for="nv in staffList" :key="nv._id">
+            <td class="px-4 py-3 font-mono text-xs">{{ nv.MSNV }}</td>
+            <td class="px-4 py-3 font-medium">{{ nv.HoTenNV }}</td>
+            <td class="px-4 py-3">{{ labelOf(CHUC_VU_LABELS, nv.ChucVu) }}</td>
+            <td class="px-4 py-3">{{ nv.SoDienThoai }}</td>
+            <td class="px-4 py-3 text-right space-x-2">
+              <button
+                class="rounded bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700 hover:bg-indigo-100"
+                @click="openEdit(nv)"
+              >
+                Sửa
+              </button>
+              <button
+                class="rounded bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                @click="handleDelete(nv._id)"
+              >
+                Xóa
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ref, reactive, onMounted } from 'vue';
+import axiosClient from '../../api/axiosClient';
+import { CHUC_VU_LABELS, labelOf } from '../../utils/labels';
+
+const staffList = ref([]);
+const showForm = ref(false);
+const editingId = ref(null);
+const form = reactive({
+  HoTenNV: '',
+  SoDienThoai: '',
+  Password: '',
+  ChucVu: 'ThuThu',
+  DiaChi: ''
+});
+
+const loadStaff = async () => {
+  staffList.value = await axiosClient.get('/nhanvien');
+};
+
+const openCreate = () => {
+  if (showForm.value && !editingId.value) {
+    showForm.value = false;
+    return;
+  }
+  editingId.value = null;
+  Object.assign(form, { HoTenNV: '', SoDienThoai: '', Password: '', ChucVu: 'ThuThu', DiaChi: '' });
+  showForm.value = true;
+};
+
+const openEdit = (nv) => {
+  editingId.value = nv._id;
+  Object.assign(form, {
+    HoTenNV: nv.HoTenNV,
+    SoDienThoai: nv.SoDienThoai,
+    Password: '',
+    ChucVu: nv.ChucVu,
+    DiaChi: nv.DiaChi || ''
+  });
+  showForm.value = true;
+};
+
+const handleSubmit = async () => {
+  if (editingId.value) {
+    const payload = { ...form };
+    if (!payload.Password) delete payload.Password;
+    await axiosClient.put(`/nhanvien/${editingId.value}`, payload);
+  } else {
+    await axiosClient.post('/nhanvien', form);
+  }
+  showForm.value = false;
+  await loadStaff();
+};
+
+const handleDelete = async (id) => {
+  if (!confirm('Xác nhận xóa nhân viên này?')) return;
+  await axiosClient.delete(`/nhanvien/${id}`);
+  await loadStaff();
+};
+
+onMounted(loadStaff);
+</script>
