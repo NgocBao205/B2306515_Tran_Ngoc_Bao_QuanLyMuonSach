@@ -1,5 +1,7 @@
 import json
 import os
+import re
+import threading
 from pathlib import Path
 from typing import Any, List, Optional
 
@@ -20,6 +22,26 @@ for env_path in [BASE_DIR / ".env", BASE_DIR.parent / ".env", BASE_DIR.parent / 
 MONGODB_URI = os.getenv("MONGODB_URI", "mongodb://localhost:27017/quanlymuonsach")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:5000/api")
+
+# Danh sách 4 model xoay vòng (Round-Robin)
+GROQ_MODELS = [
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "allam-2-7b",
+]
+_model_lock = threading.Lock()
+_model_index = 0
+
+
+def get_next_model() -> str:
+    """Lấy model tiếp theo theo cơ chế xoay vòng (an toàn đa luồng)."""
+    global _model_index
+    with _model_lock:
+        model = GROQ_MODELS[_model_index % len(GROQ_MODELS)]
+        _model_index += 1
+        return model
+
 
 mongo_client = MongoClient(MONGODB_URI)
 db = mongo_client.get_default_database() if mongo_client.get_default_database() is not None else mongo_client["quanlymuonsach"]
@@ -107,31 +129,49 @@ Quy tắc:
             messages.append({"role": role, "content": content})
     messages.append({"role": "user", "content": req.message})
 
-    try:
-        client = Groq(api_key=GROQ_API_KEY)
-        completion = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=messages,
-            response_format={"type": "json_object"},
-            temperature=0.3,
-        )
-        raw = completion.choices[0].message.content or "{}"
-        data = json.loads(raw)
+    client = Groq(api_key=GROQ_API_KEY)
 
-        reply = data.get("reply", "Xin lỗi, tôi chưa hiểu yêu cầu của bạn.")
-        books = data.get("books", [])
-        borrow_action = data.get("borrowAction") or {"shouldBorrow": False, "bookId": None, "bookTitle": None}
+    # Xác định model bắt đầu cho lượt này và sắp xếp thứ tự dự phòng
+    start_model = get_next_model()
+    start_idx = GROQ_MODELS.index(start_model)
+    ordered_models = GROQ_MODELS[start_idx:] + GROQ_MODELS[:start_idx]
 
-        if borrow_action.get("shouldBorrow") and not req.token:
-            reply += "\n\n(Bạn vui lòng đăng nhập tài khoản Độc giả để thực hiện đặt mượn sách nhé!)"
+    last_error = None
+    for current_model in ordered_models:
+        try:
+            completion = client.chat.completions.create(
+                model=current_model,
+                messages=messages,
+                response_format={"type": "json_object"},
+                temperature=0.3,
+            )
+            raw = completion.choices[0].message.content or "{}"
+            # Loại bỏ block suy luận (nếu model Qwen sinh ra) trước khi parse JSON
+            raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.DOTALL).strip()
+            data = json.loads(raw)
 
-        return {"reply": reply, "books": books, "borrowAction": borrow_action}
-    except Exception as e:
-        return {
-            "reply": f"Xin lỗi, trợ lý AI đang gặp sự cố kết nối: {str(e)}",
-            "books": [],
-            "borrowAction": {"shouldBorrow": False, "bookId": None, "bookTitle": None},
-        }
+            reply = data.get("reply", "Xin lỗi, tôi chưa hiểu yêu cầu của bạn.")
+            books = data.get("books", [])
+            borrow_action = data.get("borrowAction") or {"shouldBorrow": False, "bookId": None, "bookTitle": None}
+
+            if borrow_action.get("shouldBorrow") and not req.token:
+                reply += "\n\n(Bạn vui lòng đăng nhập tài khoản Độc giả để thực hiện đặt mượn sách nhé!)"
+
+            return {
+                "reply": reply,
+                "books": books,
+                "borrowAction": borrow_action,
+                "model": current_model,  # Có thể xóa dòng này nếu frontend không cần biết model nào đã trả lời
+            }
+        except Exception as e:
+            last_error = e
+            continue
+
+    return {
+        "reply": f"Xin lỗi, trợ lý AI đang gặp sự cố kết nối: {str(last_error)}",
+        "books": [],
+        "borrowAction": {"shouldBorrow": False, "bookId": None, "bookTitle": None},
+    }
 
 
 if __name__ == "__main__":
