@@ -19,11 +19,13 @@ axiosClient.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response && error.response.status === 401) {
+      const isAdminPath = window.location.pathname.startsWith('/admin');
+      const targetLogin = isAdminPath ? '/admin/login' : '/login';
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('userType');
-      if (window.location.pathname !== '/auth') {
-        window.location.href = '/auth';
+      if (window.location.pathname !== targetLogin) {
+        window.location.href = targetLogin;
       }
     }
     return Promise.reject(error.response?.data || error);

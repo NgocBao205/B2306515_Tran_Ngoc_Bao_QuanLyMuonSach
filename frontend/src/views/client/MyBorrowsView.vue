@@ -5,9 +5,24 @@
         <h1 class="text-2xl font-bold text-slate-800">Phiếu mượn của tôi</h1>
         <p class="text-sm text-slate-500">Theo dõi trạng thái mượn, gia hạn sách và công nợ phạt.</p>
       </div>
-      <div class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
-        Tổng nợ phạt:
-        <strong class="text-rose-600">{{ formatCurrency(auth.user?.TongNoPhat) }}</strong>
+      <div class="flex flex-wrap items-center gap-3">
+        <div
+          class="rounded-xl border px-4 py-2 text-sm"
+          :class="
+            (auth.user?.SoSachDangMuon || 0) >= 3
+              ? 'border-amber-200 bg-amber-50 text-amber-700'
+              : 'border-slate-200 bg-white text-slate-700'
+          "
+        >
+          Đang mượn / Đặt chỗ:
+          <strong>{{ auth.user?.SoSachDangMuon || 0 }}/3 cuốn</strong>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm">
+          Tổng nợ phạt:
+          <strong :class="(auth.user?.TongNoPhat || 0) > 0 ? 'text-rose-600' : 'text-emerald-600'">
+            {{ formatCurrency(auth.user?.TongNoPhat) }}
+          </strong>
+        </div>
       </div>
     </div>
 
@@ -54,7 +69,9 @@
               <span v-if="item.NgayMuon">Ngày mượn: {{ formatDate(item.NgayMuon) }}</span>
               <span v-if="item.HanTra">Hạn trả: {{ formatDate(item.HanTra) }}</span>
               <span v-if="item.NgayTra">Ngày trả: {{ formatDate(item.NgayTra) }}</span>
-              <span>Gia hạn: {{ item.SoLanGiaHan }}/2</span>
+              <span v-if="['DangMuon', 'QuaHan', 'DaTra', 'TraTre'].includes(item.TrangThai)">
+                Gia hạn: {{ item.SoLanGiaHan }}/2
+              </span>
             </div>
             <p v-if="item.SuCo?.TienPhat > 0" class="mt-2 text-xs text-rose-600">
               Phạt ({{ labelOf(LOAI_SU_CO_LABELS, item.SuCo.LoaiSuCo) }}): {{ formatCurrency(item.SuCo.TienPhat) }} —
@@ -94,8 +111,8 @@
             </button>
             <button
               v-if="['DangMuon', 'QuaHan'].includes(item.TrangThai)"
-              class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
-              @click="openModal('lost', item._id)"
+              class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+              @click="openModal('lost', item)"
             >
               Báo mất sách
             </button>
@@ -166,23 +183,24 @@ const refreshAll = async () => {
   await Promise.all([borrowStore.fetchMyBorrows(), auth.fetchMe()]);
 };
 
-const openModal = (type, id) => {
+const openModal = (type, payload) => {
   if (type === 'cancel') {
     Object.assign(modalState, {
       show: true,
       type: 'cancel',
-      targetId: id,
+      targetId: payload,
       title: 'Xác nhận hủy phiếu mượn',
       message: 'Bạn có chắc muốn hủy phiếu mượn này không?',
       confirmText: 'Hủy phiếu'
     });
   } else {
+    const phiBoiThuong = formatCurrency((payload.MaSach?.DonGia || 0) * 1.2);
     Object.assign(modalState, {
       show: true,
       type: 'lost',
-      targetId: id,
+      targetId: payload._id,
       title: 'Xác nhận báo mất sách',
-      message: 'Hệ thống sẽ lập biên bản mất sách và tính phí bồi thường 120% giá bìa.',
+      message: `Bạn xác nhận làm mất cuốn '${payload.MaSach?.TenSach}'? Hệ thống sẽ lập biên bản mất sách và ghi nhận mức bồi thường 120% giá bìa là ${phiBoiThuong}.`,
       confirmText: 'Xác nhận báo mất'
     });
   }

@@ -120,6 +120,6 @@ watch(
 
 const handleLogout = () => {
   auth.logout();
-  router.push('/auth');
+  router.push('/admin/login');
 };
 </script>

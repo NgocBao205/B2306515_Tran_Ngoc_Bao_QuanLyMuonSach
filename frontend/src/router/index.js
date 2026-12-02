@@ -10,13 +10,18 @@ import AboutView from '../views/client/AboutView.vue';
 import BookDetailView from '../views/client/BookDetailView.vue';
 import MyBorrowsView from '../views/client/MyBorrowsView.vue';
 import ProfileView from '../views/client/ProfileView.vue';
-import AuthView from '../views/client/AuthView.vue';
+import ClientLoginView from '../views/client/ClientLoginView.vue';
+import ClientRegisterView from '../views/client/ClientRegisterView.vue';
 
+import AdminLoginView from '../views/admin/AdminLoginView.vue';
 import DashboardView from '../views/admin/DashboardView.vue';
 import BookManageView from '../views/admin/BookManageView.vue';
 import BorrowManageView from '../views/admin/BorrowManageView.vue';
 import ReaderManageView from '../views/admin/ReaderManageView.vue';
 import StaffManageView from '../views/admin/StaffManageView.vue';
+
+import ForbiddenView from '../views/errors/ForbiddenView.vue';
+import NotFoundView from '../views/errors/NotFoundView.vue';
 
 const routes = [
   {
@@ -39,8 +44,26 @@ const routes = [
         component: ProfileView,
         meta: { requiresAuth: true, role: 'DocGia' }
       },
-      { path: 'auth', name: 'Auth', component: AuthView }
+      {
+        path: 'login',
+        name: 'ClientLogin',
+        component: ClientLoginView,
+        meta: { guestOnly: true }
+      },
+      {
+        path: 'register',
+        name: 'ClientRegister',
+        component: ClientRegisterView,
+        meta: { guestOnly: true }
+      },
+      { path: 'auth', redirect: '/login' }
     ]
+  },
+  {
+    path: '/admin/login',
+    name: 'AdminLogin',
+    component: AdminLoginView,
+    meta: { guestOnly: true }
   },
   {
     path: '/admin',
@@ -58,7 +81,9 @@ const routes = [
         meta: { requiresAdmin: true }
       }
     ]
-  }
+  },
+  { path: '/403', name: 'Forbidden', component: ForbiddenView },
+  { path: '/:pathMatch(.*)*', name: 'NotFound', component: NotFoundView }
 ];
 
 const router = createRouter({
@@ -69,17 +94,20 @@ const router = createRouter({
 router.beforeEach((to, from, next) => {
   const auth = useAuthStore();
 
+  if (to.meta.guestOnly && auth.isAuthenticated) {
+    return next(auth.isStaff ? '/admin' : '/');
+  }
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
-    return next({ name: 'Auth' });
+    return next(to.path.startsWith('/admin') ? { name: 'AdminLogin' } : { name: 'ClientLogin' });
   }
   if (to.meta.requiresStaff && !auth.isStaff) {
-    return next({ name: 'Home' });
+    return next({ name: 'Forbidden' });
   }
   if (to.meta.requiresAdmin && !auth.isAdmin) {
-    return next({ name: 'AdminDashboard' });
+    return next({ name: 'Forbidden' });
   }
   if (to.meta.role === 'DocGia' && auth.isStaff) {
-    return next({ name: 'AdminDashboard' });
+    return next({ name: 'Forbidden' });
   }
   next();
 });

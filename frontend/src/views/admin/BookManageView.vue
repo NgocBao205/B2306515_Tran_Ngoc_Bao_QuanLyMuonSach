@@ -87,6 +87,10 @@
           <label class="block text-xs font-medium text-slate-700 mb-1">Năm xuất bản</label>
           <input v-model.number="bookForm.NamXuatBan" type="number" placeholder="VD: 2024" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Thể loại</label>
+          <input v-model="bookForm.TheLoai" type="text" placeholder="VD: Công nghệ thông tin" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        </div>
         <div class="sm:col-span-3">
           <label class="block text-xs font-medium text-slate-700 mb-1">URL ảnh bìa (tùy chọn)</label>
           <input v-model="bookForm.AnhBia" type="url" placeholder="https://..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
@@ -318,6 +322,7 @@ const bookForm = reactive({
   SoQuyen: 3,
   MaNXB: '',
   NguonGocTacGia: '',
+  TheLoai: 'Tổng hợp',
   NamXuatBan: 2024,
   AnhBia: '',
   MoTa: ''
@@ -353,7 +358,7 @@ const openCreateBook = () => {
     return;
   }
   editingBookId.value = null;
-  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', NamXuatBan: 2024, AnhBia: '', MoTa: '' });
+  Object.assign(bookForm, { TenSach: '', DonGia: 50000, SoQuyen: 3, MaNXB: '', NguonGocTacGia: '', TheLoai: 'Tổng hợp', NamXuatBan: 2024, AnhBia: '', MoTa: '' });
   showBookForm.value = true;
 };
 
@@ -365,6 +370,7 @@ const openEditBook = (b) => {
     SoQuyen: b.SoQuyen,
     MaNXB: b.MaNXB?._id || b.MaNXB || '',
     NguonGocTacGia: b.NguonGocTacGia || '',
+    TheLoai: b.TheLoai || 'Tổng hợp',
     NamXuatBan: b.NamXuatBan || 2024,
     AnhBia: b.AnhBia || '',
     MoTa: b.MoTa || ''
