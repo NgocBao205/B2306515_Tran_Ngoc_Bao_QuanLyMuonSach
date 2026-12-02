@@ -29,15 +29,14 @@ const sachSchema = new mongoose.Schema({
 
 // Tự động đồng bộ số lượng quyển từ danh sách bản sao vật lý
 sachSchema.pre('save', function () {
-  if (this.BanSao && this.BanSao.length > 0) {
-    this.SoQuyen = this.BanSao.filter(
-      (item) => item.TrangThaiLuuThong !== 'NgungLuuThong'
-    ).length;
+  const list = this.BanSao || [];
+  this.SoQuyen = list.filter(
+    (item) => item.TrangThaiLuuThong !== 'NgungLuuThong'
+  ).length;
 
-    this.SoQuyenKhaDung = this.BanSao.filter(
-      (item) => item.TrangThaiLuuThong === 'SanSang'
-    ).length;
-  }
+  this.SoQuyenKhaDung = list.filter(
+    (item) => item.TrangThaiLuuThong === 'SanSang'
+  ).length;
 });
 
 module.exports = mongoose.model('Sach', sachSchema);

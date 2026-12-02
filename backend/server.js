@@ -2,9 +2,19 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const connectDB = require('./src/config/db');
+const khoiTaoCronJobs = require('./src/jobs/cronJobs');
+
+const authRoutes = require('./src/routes/authRoutes');
+const nhaXuatBanRoutes = require('./src/routes/nhaXuatBanRoutes');
+const sachRoutes = require('./src/routes/sachRoutes');
+const docGiaRoutes = require('./src/routes/docGiaRoutes');
+const nhanVienRoutes = require('./src/routes/nhanVienRoutes');
+const muonSachRoutes = require('./src/routes/muonSachRoutes');
+const thongKeRoutes = require('./src/routes/thongKeRoutes');
 
 const app = express();
 connectDB();
+khoiTaoCronJobs();
 
 app.use(cors());
 app.use(express.json());
@@ -12,6 +22,14 @@ app.use(express.json());
 app.get('/', (req, res) => {
   res.json({ message: 'API Hệ thống Đăng ký Mượn Sách Online đang hoạt động!' });
 });
+
+app.use('/api/auth', authRoutes);
+app.use('/api/nhaxuatban', nhaXuatBanRoutes);
+app.use('/api/sach', sachRoutes);
+app.use('/api/docgia', docGiaRoutes);
+app.use('/api/nhanvien', nhanVienRoutes);
+app.use('/api/muonsach', muonSachRoutes);
+app.use('/api/thong-ke', thongKeRoutes);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
