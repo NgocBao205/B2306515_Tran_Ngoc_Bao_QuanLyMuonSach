@@ -1,71 +1,80 @@
 <template>
   <div class="space-y-8">
     <!-- Hero Carousel -->
-    <div v-if="carouselBooks.length > 0" class="relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-indigo-50 via-white to-blue-50 p-6 shadow-sm sm:p-8">
-      <div class="flex flex-col items-center gap-6 md:flex-row">
-        <div class="h-64 w-44 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md">
-          <img
-            v-if="currentSlide.AnhBia"
-            :src="currentSlide.AnhBia"
-            :alt="currentSlide.TenSach"
-            class="h-full w-full object-cover"
-          />
-          <div v-else class="flex h-full w-full flex-col items-center justify-center bg-indigo-50 text-indigo-300">
-            <BookOpen class="h-12 w-12" />
-            <span class="mt-2 text-xs font-medium text-slate-400">{{ currentSlide.MaSach }}</span>
+    <div
+      v-if="carouselBooks.length > 0"
+      class="group relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-r from-indigo-50 via-white to-blue-50 p-6 shadow-sm sm:p-8"
+      @mouseenter="pauseCarousel"
+      @mouseleave="resumeCarousel"
+    >
+      <Transition :name="slideDirection" mode="out-in">
+        <div :key="currentSlide._id" class="flex flex-col items-center gap-6 md:flex-row">
+          <div class="h-64 w-44 flex-shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-md transition-transform duration-500 hover:scale-105">
+            <img
+              v-if="currentSlide.AnhBia"
+              :src="currentSlide.AnhBia"
+              :alt="currentSlide.TenSach"
+              class="h-full w-full object-cover"
+            />
+            <div v-else class="flex h-full w-full flex-col items-center justify-center bg-indigo-50 text-indigo-300">
+              <BookOpen class="h-12 w-12" />
+              <span class="mt-2 text-xs font-medium text-slate-400">{{ currentSlide.MaSach }}</span>
+            </div>
+          </div>
+
+          <div class="flex-1 text-center md:text-left">
+            <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+              Sách mới cập nhật
+            </span>
+            <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{{ currentSlide.TenSach }}</h1>
+            <p class="mt-1 text-sm text-slate-600">Tác giả: {{ currentSlide.NguonGocTacGia || 'Đang cập nhật' }}</p>
+            <p class="mt-2 text-sm text-slate-500 line-clamp-2">
+              {{ currentSlide.MoTa || 'Khám phá ngay đầu sách mới nhất vừa được bổ sung vào kho thư viện.' }}
+            </p>
+
+            <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
+              <router-link
+                :to="auth.isAuthenticated ? `/books/${currentSlide._id}` : '/login'"
+                class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow"
+              >
+                Mượn ngay
+              </router-link>
+              <router-link
+                :to="`/books/${currentSlide._id}`"
+                class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:bg-slate-50 hover:text-indigo-600"
+              >
+                Xem chi tiết
+              </router-link>
+            </div>
           </div>
         </div>
+      </Transition>
 
-        <div class="flex-1 text-center md:text-left">
-          <span class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
-            Sách mới cập nhật
-          </span>
-          <h1 class="mt-3 text-2xl font-bold text-slate-900 sm:text-3xl">{{ currentSlide.TenSach }}</h1>
-          <p class="mt-1 text-sm text-slate-600">Tác giả: {{ currentSlide.NguonGocTacGia || 'Đang cập nhật' }}</p>
-          <p class="mt-2 text-sm text-slate-500 line-clamp-2">
-            {{ currentSlide.MoTa || 'Khám phá ngay đầu sách mới nhất vừa được bổ sung vào kho thư viện.' }}
-          </p>
-
-          <div class="mt-5 flex flex-wrap justify-center gap-3 md:justify-start">
-            <router-link
-              :to="auth.isAuthenticated ? `/books/${currentSlide._id}` : '/login'"
-              class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Mượn ngay
-            </router-link>
-            <router-link
-              :to="`/books/${currentSlide._id}`"
-              class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Xem chi tiết
-            </router-link>
-          </div>
-        </div>
-      </div>
-
+      <!-- Nút điều hướng ẩn nhẹ và hiện rõ khi hover vào banner -->
       <button
         type="button"
-        class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 text-slate-600 shadow hover:bg-white"
+        class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-600 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-indigo-600 hover:text-white group-hover:opacity-100"
         @click="prevSlide"
       >
         <ChevronLeft class="h-5 w-5" />
       </button>
       <button
         type="button"
-        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/80 p-1.5 text-slate-600 shadow hover:bg-white"
+        class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-slate-600 opacity-0 shadow-md transition-all duration-300 hover:scale-110 hover:bg-indigo-600 hover:text-white group-hover:opacity-100"
         @click="nextSlide"
       >
         <ChevronRight class="h-5 w-5" />
       </button>
 
+      <!-- Dots điều hướng -->
       <div class="mt-4 flex justify-center gap-2">
         <button
           v-for="(_, idx) in carouselBooks"
           :key="idx"
           type="button"
-          class="h-2 rounded-full transition-all"
+          class="h-2 rounded-full transition-all duration-300 hover:bg-indigo-400"
           :class="idx === slideIndex ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300'"
-          @click="slideIndex = idx"
+          @click="goToSlide(idx)"
         ></button>
       </div>
     </div>
@@ -91,15 +100,15 @@
       <div
         v-for="book in bookStore.books"
         :key="book._id"
-        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white shadow-md transition hover:shadow-sm"
       >
         <div>
-          <div class="h-48 w-full overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100">
+          <div class="h-56 w-full overflow-hidden bg-slate-50 p-3 flex items-center justify-center">
             <img
               v-if="book.AnhBia"
               :src="book.AnhBia"
               :alt="book.TenSach"
-              class="h-full w-full object-cover"
+              class="h-full w-auto rounded object-contain shadow-sm"
             />
             <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
               <BookOpen class="h-10 w-10" />
@@ -172,6 +181,7 @@ const bookStore = useBookStore();
 const auth = useAuthStore();
 
 const slideIndex = ref(0);
+const slideDirection = ref('slide-left');
 let timer = null;
 
 const carouselBooks = computed(() => bookStore.books.slice(0, 5));
@@ -179,20 +189,68 @@ const currentSlide = computed(() => carouselBooks.value[slideIndex.value] || {})
 
 const nextSlide = () => {
   if (carouselBooks.value.length === 0) return;
+  slideDirection.value = 'slide-left';
   slideIndex.value = (slideIndex.value + 1) % carouselBooks.value.length;
 };
 
 const prevSlide = () => {
   if (carouselBooks.value.length === 0) return;
+  slideDirection.value = 'slide-right';
   slideIndex.value = (slideIndex.value - 1 + carouselBooks.value.length) % carouselBooks.value.length;
+};
+
+const goToSlide = (idx) => {
+  slideDirection.value = idx > slideIndex.value ? 'slide-left' : 'slide-right';
+  slideIndex.value = idx;
+};
+
+const pauseCarousel = () => {
+  if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+};
+
+const resumeCarousel = () => {
+  pauseCarousel();
+  timer = setInterval(nextSlide, 5000);
 };
 
 onMounted(() => {
   bookStore.fetchBooks({ page: 1, limit: 8 });
-  timer = setInterval(nextSlide, 5000);
+  resumeCarousel();
 });
 
 onUnmounted(() => {
-  if (timer) clearInterval(timer);
+  pauseCarousel();
 });
 </script>
+
+<style scoped>
+.slide-left-enter-active,
+.slide-left-leave-active,
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Trượt sang trái (Next) */
+.slide-left-enter-from {
+  opacity: 0;
+  transform: translateX(40px);
+}
+.slide-left-leave-to {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+/* Trượt sang phải (Prev) */
+.slide-right-enter-from {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+.slide-right-leave-to {
+  opacity: 0;
+  transform: translateX(40px);
+}
+</style>

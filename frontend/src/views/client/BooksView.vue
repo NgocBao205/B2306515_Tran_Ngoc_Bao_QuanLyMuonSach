@@ -86,15 +86,15 @@
       <div
         v-for="book in bookStore.books"
         :key="book._id"
-        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md"
+        class="flex flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm transition hover:shadow-sm"
       >
         <div>
-          <div class="h-48 w-full overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100">
+          <div class="h-56 w-full overflow-hidden bg-slate-50 p-3 flex items-center justify-center">
             <img
               v-if="book.AnhBia"
               :src="book.AnhBia"
               :alt="book.TenSach"
-              class="h-full w-full object-cover"
+              class="h-full w-auto rounded object-contain shadow-sm"
             />
             <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
               <BookOpen class="h-10 w-10" />
