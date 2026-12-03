@@ -183,6 +183,39 @@
           </tbody>
         </table>
       </div>
+
+      <div
+        v-if="bookStore.pagination.totalPages > 1"
+        class="flex flex-wrap items-center justify-center gap-2 pt-2"
+      >
+        <button
+          :disabled="bookStore.pagination.page <= 1"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          @click="fetchAdminBooks(bookStore.pagination.page - 1)"
+        >
+          Trang trước
+        </button>
+        <button
+          v-for="p in bookStore.pagination.totalPages"
+          :key="p"
+          class="rounded-lg px-3 py-1.5 text-sm font-medium"
+          :class="
+            p === bookStore.pagination.page
+              ? 'bg-indigo-600 text-white'
+              : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
+          "
+          @click="fetchAdminBooks(p)"
+        >
+          {{ p }}
+        </button>
+        <button
+          :disabled="bookStore.pagination.page >= bookStore.pagination.totalPages"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
+          @click="fetchAdminBooks(bookStore.pagination.page + 1)"
+        >
+          Trang sau
+        </button>
+      </div>
     </template>
 
     <!-- TAB NHÀ XUẤT BẢN -->
@@ -437,10 +470,11 @@ const deleteModal = reactive({
 const formatCurrency = (val) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
 
-const fetchAdminBooks = () => {
+const fetchAdminBooks = (page = 1) => {
   bookStore.fetchBooks({
     search: searchBook.value || undefined,
-    limit: 50
+    page,
+    limit: 12
   });
 };
 

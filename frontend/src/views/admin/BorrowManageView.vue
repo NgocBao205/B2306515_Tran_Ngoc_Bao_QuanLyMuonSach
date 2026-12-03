@@ -2,7 +2,20 @@
   <div class="space-y-5">
     <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
       <h1 class="text-2xl font-bold text-slate-800">Quản lý Mượn / Trả sách</h1>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <input
+          v-model="searchQuery"
+          type="text"
+          placeholder="Tìm độc giả, SĐT, sách, bản sao..."
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm sm:w-56"
+          @keyup.enter="loadBorrows"
+        />
+        <button
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          @click="loadBorrows"
+        >
+          Tìm
+        </button>
         <button
           class="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
           @click="openWalkInModal"
@@ -331,6 +344,7 @@ const router = useRouter();
 const borrowStore = useBorrowStore();
 
 const filterStatus = ref(route.query.trangThai || '');
+const searchQuery = ref('');
 const showModal = ref(false);
 const selectedBorrow = ref(null);
 const submitting = ref(false);
@@ -340,7 +354,10 @@ const formatCurrency = (val) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(val || 0);
 
 const loadBorrows = () => {
-  borrowStore.fetchAllBorrows({ trangThai: filterStatus.value || undefined });
+  borrowStore.fetchAllBorrows({
+    trangThai: filterStatus.value || undefined,
+    search: searchQuery.value || undefined
+  });
 };
 
 const handleFilterChange = () => {

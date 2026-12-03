@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const connectDB = require('./src/config/db');
 const khoiTaoCronJobs = require('./src/jobs/cronJobs');
 
@@ -18,7 +19,8 @@ const app = express();
 connectDB();
 khoiTaoCronJobs();
 
-app.use(cors());
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
 app.use(express.json());
 
 app.get('/', (req, res) => {

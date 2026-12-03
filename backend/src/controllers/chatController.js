@@ -3,7 +3,7 @@ exports.chatWithAI = async (req, res) => {
   try {
     const aiUrl = process.env.AI_SERVICE_URL || 'http://localhost:8000/chat';
     const authHeader = req.headers.authorization || '';
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const token = req.user && authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
 
     const response = await fetch(aiUrl, {
       method: 'POST',

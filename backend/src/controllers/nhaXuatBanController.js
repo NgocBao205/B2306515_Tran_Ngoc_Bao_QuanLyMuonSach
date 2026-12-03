@@ -1,16 +1,18 @@
 const NhaXuatBan = require('../models/NhaXuatBan');
 const Sach = require('../models/Sach');
 const { generateCode } = require('../utils/generateCode');
+const { escapeRegex } = require('../utils/escapeRegex');
 
 // GET /api/nhaxuatban
 exports.getAllNXB = async (req, res) => {
   try {
     const { search } = req.query;
-    const filter = search
+    const safeSearch = search ? escapeRegex(search) : '';
+    const filter = safeSearch
       ? {
           $or: [
-            { TenNXB: { $regex: search, $options: 'i' } },
-            { MaNXB: { $regex: search, $options: 'i' } }
+            { TenNXB: { $regex: safeSearch, $options: 'i' } },
+            { MaNXB: { $regex: safeSearch, $options: 'i' } }
           ]
         }
       : {};

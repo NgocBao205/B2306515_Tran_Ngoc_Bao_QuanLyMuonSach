@@ -30,7 +30,8 @@ export const LOAI_SU_CO_LABELS = {
   QuaHan: 'Quá hạn',
   RachNhe: 'Rách nhẹ',
   HuHongNang: 'Hư hỏng nặng',
-  MatSach: 'Mất sách'
+  MatSach: 'Mất sách',
+  QuaHanVaHuHong: 'Quá hạn & Hư hỏng'
 };
 
 export const labelOf = (map, key) => map[key] || key || '-';

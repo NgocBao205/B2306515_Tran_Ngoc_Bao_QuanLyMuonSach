@@ -39,7 +39,7 @@ const theoDoiMuonSachSchema = new mongoose.Schema({
   SuCo: {
     LoaiSuCo: {
       type: String,
-      enum: ['KhongCo', 'QuaHan', 'RachNhe', 'HuHongNang', 'MatSach'],
+      enum: ['KhongCo', 'QuaHan', 'RachNhe', 'HuHongNang', 'MatSach', 'QuaHanVaHuHong'],
       default: 'KhongCo'
     },
     MoTa: { type: String, default: '' },

@@ -1,5 +1,6 @@
 const DocGia = require('../models/DocGia');
 const Sach = require('../models/Sach');
+const { escapeRegex } = require('../utils/escapeRegex');
 
 // GET /api/docgia
 exports.getAllDocGia = async (req, res) => {
@@ -8,11 +9,12 @@ exports.getAllDocGia = async (req, res) => {
     const filter = {};
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { MaDocGia: { $regex: search, $options: 'i' } },
-        { HoLot: { $regex: search, $options: 'i' } },
-        { Ten: { $regex: search, $options: 'i' } },
-        { DienThoai: { $regex: search, $options: 'i' } }
+        { MaDocGia: { $regex: safeSearch, $options: 'i' } },
+        { HoLot: { $regex: safeSearch, $options: 'i' } },
+        { Ten: { $regex: safeSearch, $options: 'i' } },
+        { DienThoai: { $regex: safeSearch, $options: 'i' } }
       ];
     }
     if (trangThai) {

@@ -1,6 +1,7 @@
 const Sach = require('../models/Sach');
 const TheoDoiMuonSach = require('../models/TheoDoiMuonSach');
 const { generateCode } = require('../utils/generateCode');
+const { escapeRegex } = require('../utils/escapeRegex');
 
 // GET /api/sach
 exports.getAllSach = async (req, res) => {
@@ -9,10 +10,11 @@ exports.getAllSach = async (req, res) => {
     const filter = {};
 
     if (search) {
+      const safeSearch = escapeRegex(search);
       filter.$or = [
-        { TenSach: { $regex: search, $options: 'i' } },
-        { MaSach: { $regex: search, $options: 'i' } },
-        { NguonGocTacGia: { $regex: search, $options: 'i' } }
+        { TenSach: { $regex: safeSearch, $options: 'i' } },
+        { MaSach: { $regex: safeSearch, $options: 'i' } },
+        { NguonGocTacGia: { $regex: safeSearch, $options: 'i' } }
       ];
     }
     if (maNXB) filter.MaNXB = maNXB;

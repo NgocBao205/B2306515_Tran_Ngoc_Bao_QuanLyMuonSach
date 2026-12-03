@@ -1,25 +1,35 @@
+const Counter = require('../models/Counter');
+
 /**
  * Sinh mã nghiệp vụ tự động theo tiền tố (VD: DG001, S001, NXB001, NV001)
- * @param {import('mongoose').Model} Model - Mongoose Model cần truy vấn
- * @param {string} field - Tên trường chứa mã (VD: 'MaDocGia', 'MaSach')
- * @param {string} prefix - Tiền tố mã (VD: 'DG', 'S', 'NXB', 'NV')
- * @param {number} padLength - Độ dài phần số (mặc định 3)
- * @returns {Promise<string>} Mã mới được sinh ra
+ * Sử dụng Counter atomic để tránh trùng mã khi vượt mốc 999.
  */
 const generateCode = async (Model, field, prefix, padLength = 3) => {
-  const regex = new RegExp(`^${prefix}\\d+$`);
-  const lastRecord = await Model.findOne({ [field]: regex })
-    .sort({ [field]: -1 })
-    .select(field)
-    .lean();
-
-  if (!lastRecord || !lastRecord[field]) {
-    return `${prefix}${'1'.padStart(padLength, '0')}`;
+  const existingCounter = await Counter.findById(prefix);
+  if (!existingCounter) {
+    const regex = new RegExp(`^${prefix}\\d+$`);
+    const records = await Model.find({ [field]: regex }).select(field).lean();
+    let maxSeq = 0;
+    for (const r of records) {
+      const num = parseInt(r[field].slice(prefix.length), 10);
+      if (!Number.isNaN(num) && num > maxSeq) {
+        maxSeq = num;
+      }
+    }
+    await Counter.findOneAndUpdate(
+      { _id: prefix },
+      { $setOnInsert: { seq: maxSeq } },
+      { upsert: true }
+    );
   }
 
-  const currentNumber = parseInt(lastRecord[field].slice(prefix.length), 10);
-  const nextNumber = Number.isNaN(currentNumber) ? 1 : currentNumber + 1;
-  return `${prefix}${String(nextNumber).padStart(padLength, '0')}`;
+  const counter = await Counter.findOneAndUpdate(
+    { _id: prefix },
+    { $inc: { seq: 1 } },
+    { upsert: true, new: true }
+  );
+
+  return `${prefix}${String(counter.seq).padStart(padLength, '0')}`;
 };
 
 module.exports = { generateCode };
