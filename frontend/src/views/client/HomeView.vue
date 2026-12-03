@@ -126,28 +126,35 @@
         class="group flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-300"
       >
         <div>
-          <div class="relative h-48 w-full overflow-hidden bg-gradient-to-br from-indigo-50 to-slate-100">
+          <!-- Khung trưng bày trọn vẹn bìa sách -->
+          <router-link
+            :to="`/books/${book._id}`"
+            class="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden bg-gradient-to-b from-slate-100/90 via-indigo-50/40 to-slate-100 p-4"
+          >
             <img
               v-if="book.AnhBia"
               :src="book.AnhBia"
               :alt="book.TenSach"
-              class="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+              class="max-h-full max-w-full rounded-md object-contain shadow-md ring-1 ring-black/5 transition-transform duration-500 group-hover:scale-105"
             />
-            <div v-else class="flex h-full w-full flex-col items-center justify-center p-4 text-center text-indigo-300">
+            <div
+              v-else
+              class="flex h-full w-3/4 flex-col items-center justify-center rounded-md border border-indigo-100 bg-white p-4 text-center text-indigo-300 shadow-xs"
+            >
               <BookOpen class="h-10 w-10" />
               <span class="mt-2 text-xs font-medium text-slate-400">{{ book.MaSach }}</span>
             </div>
 
             <button
               type="button"
-              class="absolute right-2.5 top-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur hover:bg-white active:scale-95 transition"
+              class="absolute right-2.5 top-2.5 z-10 flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold shadow-sm ring-1 ring-slate-200/60 backdrop-blur hover:bg-white active:scale-95 transition"
               :class="isLiked(book._id) ? 'text-rose-600' : 'text-slate-600'"
-              @click.prevent="handleToggleFavorite(book._id)"
+              @click.prevent.stop="handleToggleFavorite(book._id)"
             >
               <Heart class="h-3.5 w-3.5" :class="isLiked(book._id) ? 'fill-rose-500 text-rose-500' : ''" />
               <span>{{ book.luotThich || 0 }}</span>
             </button>
-          </div>
+          </router-link>
 
           <div class="p-4">
             <div class="flex items-start justify-between gap-2">

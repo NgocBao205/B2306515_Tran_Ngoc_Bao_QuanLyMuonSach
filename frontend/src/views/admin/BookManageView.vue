@@ -124,17 +124,18 @@
         </div>
       </form>
 
+      <!-- frontend/src/views/admin/BookManageView.vue (Phần bảng danh sách đầu sách) -->
       <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
         <table class="w-full text-left text-sm">
           <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
             <tr>
-              <th class="px-4 py-3">Mã sách</th>
+              <th class="px-4 py-3 whitespace-nowrap">Mã sách</th>
               <th class="px-4 py-3">Tên sách</th>
-              <th class="px-4 py-3">Thể loại</th>
-              <th class="px-4 py-3">NXB</th>
-              <th class="px-4 py-3">Đơn giá</th>
-              <th class="px-4 py-3">Kho</th>
-              <th class="px-4 py-3 text-right">Thao tác</th>
+              <th class="px-4 py-3 whitespace-nowrap">Thể loại</th>
+              <th class="px-4 py-3 whitespace-nowrap">NXB</th>
+              <th class="px-4 py-3 whitespace-nowrap">Đơn giá</th>
+              <th class="px-4 py-3 text-center whitespace-nowrap">Kho</th>
+              <th class="px-4 py-3 text-right whitespace-nowrap">Thao tác</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -144,13 +145,20 @@
             <tr v-else-if="bookStore.books.length === 0">
               <td colspan="7" class="py-8 text-center text-slate-500">Không có đầu sách nào phù hợp.</td>
             </tr>
-            <tr v-else v-for="b in bookStore.books" :key="b._id">
-              <td class="px-4 py-3 font-mono text-xs">{{ b.MaSach }}</td>
+            <tr v-else v-for="b in bookStore.books" :key="b._id" class="align-middle">
+              <td class="px-4 py-3 font-mono text-xs whitespace-nowrap">{{ b.MaSach }}</td>
               <td class="px-4 py-3 font-medium text-slate-800">{{ b.TenSach }}</td>
               <td class="px-4 py-3 text-slate-600">{{ b.TheLoai?.TenTheLoai || '-' }}</td>
               <td class="px-4 py-3 text-slate-600">{{ b.MaNXB?.TenNXB }}</td>
-              <td class="px-4 py-3">{{ formatCurrency(b.DonGia) }}</td>
-              <td class="px-4 py-3">{{ b.SoQuyenKhaDung }} / {{ b.SoQuyen }}</td>
+              <td class="px-4 py-3 whitespace-nowrap">{{ formatCurrency(b.DonGia) }}</td>
+              <td class="px-4 py-3 text-center whitespace-nowrap">
+                <span
+                  class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                  :class="b.SoQuyenKhaDung > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'"
+                >
+                  {{ b.SoQuyenKhaDung }} / {{ b.SoQuyen }}
+                </span>
+              </td>
               <td class="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                 <button
                   class="rounded bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200"

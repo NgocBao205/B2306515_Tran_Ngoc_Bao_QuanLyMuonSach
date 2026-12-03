@@ -2,23 +2,39 @@
   <div class="space-y-6">
     <h1 class="text-2xl font-bold text-slate-800">Tổng quan Thư viện</h1>
 
+    <!-- frontend/src/views/admin/DashboardView.vue (Phần 4 thẻ tổng quan) -->
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      <router-link
+        to="/admin/books"
+        class="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+      >
         <p class="text-xs font-medium uppercase text-slate-500">Tổng đầu sách</p>
         <p class="mt-2 text-3xl font-bold text-indigo-600">{{ stats.totalBooks }}</p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      </router-link>
+
+      <router-link
+        :to="{ path: '/admin/borrows', query: { trangThai: 'ChoDuyet' } }"
+        class="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-amber-300 hover:shadow-md"
+      >
         <p class="text-xs font-medium uppercase text-slate-500">Phiếu chờ duyệt</p>
         <p class="mt-2 text-3xl font-bold text-amber-600">{{ stats.counts.ChoDuyet }}</p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      </router-link>
+
+      <router-link
+        :to="{ path: '/admin/borrows', query: { trangThai: 'DangMuon' } }"
+        class="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+      >
         <p class="text-xs font-medium uppercase text-slate-500">Đang cho mượn</p>
         <p class="mt-2 text-3xl font-bold text-blue-600">{{ stats.counts.DangMuon }}</p>
-      </div>
-      <div class="rounded-xl bg-white p-5 shadow-sm border border-slate-200">
+      </router-link>
+
+      <router-link
+        :to="{ path: '/admin/borrows', query: { trangThai: 'QuaHan' } }"
+        class="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-rose-300 hover:shadow-md"
+      >
         <p class="text-xs font-medium uppercase text-slate-500">Phiếu quá hạn</p>
         <p class="mt-2 text-3xl font-bold text-rose-600">{{ stats.counts.QuaHan }}</p>
-      </div>
+      </router-link>
     </div>
 
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
